@@ -1,8 +1,98 @@
 <script lang="ts">
 	import LogoMark from '#lib/LogoMark.svelte';
 	import Arrow from '#lib/Arrow.svelte';
+	import GlowMark from '#lib/GlowMark.svelte';
+	import DraftMark from '#lib/DraftMark.svelte';
+	import { createStrands } from '#lib/strands.js';
+	import { clamp } from '#lib/logo.js';
 
 	let scrolled = $state(false);
+
+	/* ---------- cover: the tangle pulls tight into the mark ---------- */
+	let cover: HTMLElement;
+	let coverCopy: HTMLElement;
+	let coverSpot: HTMLElement;
+	let coverCanvas: HTMLCanvasElement;
+	let onCover = $state(true); // the bar takes the colour of the sheet beneath it
+	let solid = $state(false);
+	let still = $state(false);
+
+	$effect(() => {
+		const strands = createStrands({
+			host: cover,
+			canvas: coverCanvas,
+			spot: coverSpot,
+			onsolid: () => (solid = true),
+			area(mark, W, rel) {
+				const copy = rel(coverCopy);
+				const bottom = mark.y + 467 * mark.s - 4;
+				if (copy.right > mark.x) return { left: 20, right: W - 20, top: copy.bottom + 14, bottom };
+				const cx = mark.x + 150 * mark.s;
+				const r = Math.min(W - cx + 30, cx - copy.right - 12);
+				return { left: cx - r, right: cx + r, top: 28, bottom };
+			}
+		});
+		return strands.destroy;
+	});
+
+	const steps = [
+		{
+			title: 'Listen',
+			text: 'A conversation about where the work gets stuck: the spreadsheet everyone is afraid to touch, the report that takes a day to build, the system that does not talk to the other one.'
+		},
+		{
+			title: 'Map',
+			text: 'We trace the process end to end with the people who do it, and write down what we find. You keep the map, whether or not we build anything.'
+		},
+		{
+			title: 'Build',
+			text: 'In small, working pieces you can use and react to early, so the software bends to how your business runs, not the other way round.'
+		},
+		{
+			title: 'Hand over',
+			text: 'Documented and explained, so your team owns what we make and is never locked in.'
+		}
+	];
+
+	/* ---------- how we work: the mark is drafted as the steps go by ---------- */
+	let stepList: HTMLElement;
+	let drafting: HTMLElement;
+	let progress = $state(4); // finished without JavaScript or with reduced motion
+	let reached = $derived(Math.min(steps.length, Math.floor(progress) + 1));
+
+	$effect(() => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		let raf = 0, now = -1;
+		const target = () => {
+			const line = innerHeight * 0.62;
+			if (innerWidth <= 960) {
+				const r = drafting.getBoundingClientRect(); // stacked: drawn while it crosses the screen
+				return 4 * clamp((innerHeight * 0.95 - r.top) / (innerHeight * 0.75));
+			}
+			const tops = [...stepList.children].map((li) => li.getBoundingClientRect().top);
+			tops.push(stepList.getBoundingClientRect().bottom);
+			const i = tops.findLastIndex((y) => y <= line);
+			if (i < 0) return 0;
+			return i >= steps.length ? 4 : i + clamp((line - tops[i]) / (tops[i + 1] - tops[i]));
+		};
+		const tick = () => {
+			raf = 0;
+			const to = target();
+			now = now < 0 ? to : now + (to - now) * 0.16;
+			if (Math.abs(to - now) < 0.003) now = to;
+			progress = now;
+			if (now !== to) raf = requestAnimationFrame(tick);
+		};
+		const kick = () => (raf ||= requestAnimationFrame(tick));
+		kick();
+		addEventListener('scroll', kick, { passive: true });
+		addEventListener('resize', kick);
+		return () => {
+			cancelAnimationFrame(raf);
+			removeEventListener('scroll', kick);
+			removeEventListener('resize', kick);
+		};
+	});
 
 	type Status = 'idle' | 'sending' | 'sent' | 'error';
 	let status: Status = $state('idle');
@@ -66,32 +156,18 @@
 		submitted = false;
 		status = 'idle';
 	}
-
-	const steps = [
-		{
-			title: 'Listen',
-			text: 'A conversation about where the work gets stuck: the spreadsheet everyone is afraid to touch, the report that takes a day to build, the system that does not talk to the other one.'
-		},
-		{
-			title: 'Map',
-			text: 'We trace the process end to end with the people who do it, and write down what we find. You keep the map, whether or not we build anything.'
-		},
-		{
-			title: 'Build',
-			text: 'In small, working pieces you can use and react to early, so the software bends to how your business runs, not the other way round.'
-		},
-		{
-			title: 'Hand over',
-			text: 'Documented and explained, so your team owns what we make and is never locked in.'
-		}
-	];
 </script>
 
-<svelte:window onscroll={() => (scrolled = window.scrollY > 8)} />
+<svelte:window
+	onscroll={() => {
+		scrolled = window.scrollY > 8;
+		onCover = window.scrollY < cover.offsetHeight - 36;
+	}}
+/>
 
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="bar" class:scrolled>
+<header class="bar" class:scrolled class:on-ink={onCover}>
 	<a class="brand" href="#top" aria-label="DA FØLD, back to top">
 		<LogoMark id="nav-mark" class="brand-mark" />
 		<span class="brand-word">DA FØLD</span>
@@ -103,13 +179,14 @@
 			<li><a href="#who">Who we are</a></li>
 		</ul>
 	</nav>
-	<a class="btn btn-small" href="#contact">Book a conversation</a>
+	<a class="btn btn-small" class:btn-on-ink={onCover} href="#contact">Book a conversation</a>
 </header>
 
 <main id="main" class="sheet">
 	<!-- Panel 1: cover -->
-	<section id="top" class="panel cover" aria-labelledby="cover-title">
-		<div class="cover-copy">
+	<section id="top" class="panel cover" aria-labelledby="cover-title" bind:this={cover}>
+		<canvas class="strands" aria-hidden="true" bind:this={coverCanvas}></canvas>
+		<div class="cover-copy" bind:this={coverCopy}>
 			<h1 id="cover-title">Your operations, <em>unfolded.</em></h1>
 			<p class="lede">
 				Most mid-sized companies run on a tangle of spreadsheets, disconnected systems and steps done by
@@ -117,13 +194,19 @@
 				data get lost, and build software that lays the work out flat.
 			</p>
 			<div class="actions">
-				<a class="btn" href="#contact">Book a conversation <Arrow /></a>
-				<a class="text-link" href="#how-we-work">See how we work</a>
+				<a class="btn btn-on-ink" href="#contact">Book a conversation <Arrow /></a>
+				<a class="text-link on-ink" href="#how-we-work">See how we work</a>
 			</div>
 		</div>
-		<div class="cover-mark" aria-hidden="true">
-			<LogoMark id="cover-mark" />
+		<div class="cover-mark" bind:this={coverSpot}>
+			<div class="solid"><GlowMark id="cover-mark" glow={solid} paused={still} /></div>
 		</div>
+		<button type="button" class="still" aria-pressed={still} onclick={() => (still = !still)}>
+			<svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true">
+				<path d={still ? 'M2 1l9 5-9 5z' : 'M2 1h3v10H2zM7 1h3v10H7z'} />
+			</svg>
+			Pause glow
+		</button>
 	</section>
 
 	<!-- Panel 2 -->
@@ -152,12 +235,15 @@
 	</section>
 
 	<!-- Panel 3 -->
-	<section id="how-we-work" class="panel fold" aria-labelledby="how-title">
+	<section id="how-we-work" class="panel" aria-labelledby="how-title">
 		<div class="grid">
-			<h2 id="how-title" class="panel-title">How a project unfolds.</h2>
-			<ol class="steps">
+			<div class="drafting">
+				<h2 id="how-title">How a project unfolds.</h2>
+				<div class="drawing" bind:this={drafting}><DraftMark {progress} /></div>
+			</div>
+			<ol class="steps" bind:this={stepList}>
 				{#each steps as step, i (step.title)}
-					<li>
+					<li class:reached={i < reached}>
 						<span class="step-n" aria-hidden="true">{i + 1}</span>
 						<div>
 							<h3>{step.title}</h3>
@@ -313,10 +399,29 @@
 		padding: 0 clamp(16px, 4vw, 48px);
 		background: var(--paper);
 		border-bottom: 1px solid transparent;
-		transition: border-color 0.3s ease;
+		transition:
+			border-color 0.3s ease,
+			background-color 0.3s ease,
+			color 0.3s ease;
 	}
 	.bar.scrolled {
 		border-bottom-color: var(--crease);
+	}
+	.bar.on-ink {
+		background: var(--fold-ink);
+		color: var(--paper);
+	}
+	.bar.on-ink nav a {
+		color: var(--ink-text-muted);
+	}
+	.bar.on-ink nav a:hover {
+		color: var(--paper);
+	}
+	.bar.on-ink.scrolled {
+		border-bottom-color: var(--ink-foot-line);
+	}
+	.bar.on-ink :focus-visible {
+		outline-color: var(--fold-teal-light);
 	}
 	.brand {
 		display: flex;
@@ -447,44 +552,59 @@
 	}
 	.panel-title {
 		grid-column: 1 / span 4;
+	}
+	.panel-title,
+	.drafting h2 {
 		font-size: clamp(2.25rem, 2.5vw + 1.25rem, 3.5rem);
 		line-height: 1.04;
 		letter-spacing: -0.01em;
 	}
 
-	/* ---------- cover ---------- */
+	/* ---------- cover: the back of the sheet, where the tangle is ---------- */
 	.cover::after {
 		display: none;
 	}
 	.cover {
 		border-top: 0;
-		min-height: calc(88svh - 72px);
+		background: var(--fold-ink);
+		color: var(--paper);
+		height: calc(100svh - 72px);
+		min-height: 600px;
+		max-height: 940px;
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		column-gap: clamp(16px, 2.5vw, 40px);
-		align-items: end;
-		padding-top: clamp(48px, 8vw, 120px);
+		padding: 8px clamp(16px, 6vw, 96px) 124px;
+	}
+	.strands {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
 	}
 	.cover-copy {
-		grid-column: 1 / span 8;
+		grid-column: 1 / span 7;
+		align-self: center;
+		justify-self: start;
 		position: relative;
 		z-index: 1;
 	}
 	h1 {
-		font-size: clamp(3rem, 6vw + 1rem, 6rem);
-		line-height: 0.98;
+		font-size: clamp(3rem, 5.4vw + 1rem, 6.75rem);
+		line-height: 0.96;
 		letter-spacing: -0.02em;
-		max-width: 11ch;
+		max-width: 14ch;
 	}
 	h1 em {
 		font-style: italic;
-		color: var(--fold-teal);
+		color: var(--fold-teal-light);
 	}
 	.lede {
 		margin-top: var(--space-lg);
-		max-width: 58ch;
+		max-width: 50ch;
 		font-size: clamp(1.0625rem, 0.3vw + 1rem, 1.25rem);
-		color: var(--ink-muted);
+		color: var(--ink-text-muted);
 	}
 	.actions {
 		margin-top: var(--space-lg);
@@ -493,13 +613,44 @@
 		align-items: center;
 		gap: var(--space-md) var(--space-lg);
 	}
+	.cover :focus-visible {
+		outline-color: var(--fold-teal-light);
+	}
 	.cover-mark {
+		grid-column: 8 / -1;
+		min-height: 0;
+		position: relative;
+	}
+	/* The canvas controls this opacity. If scripts never run, the mark simply appears. */
+	.solid {
 		position: absolute;
-		right: clamp(-120px, -6vw, -40px);
-		bottom: -18%;
-		width: clamp(280px, 38vw, 620px);
-		opacity: 0.95;
-		pointer-events: none;
+		inset: 0;
+		opacity: 0;
+		animation: appear 0.6s 6s both;
+	}
+	@keyframes appear {
+		to {
+			opacity: 1;
+		}
+	}
+	.still {
+		position: absolute;
+		right: clamp(16px, 6vw, 96px);
+		bottom: 20px;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 0 4px;
+		background: none;
+		border: 0;
+		color: var(--ink-text-muted);
+		font: 500 0.875rem/1 var(--font-body);
+		letter-spacing: 0.02em;
+		cursor: pointer;
+	}
+	.still:hover {
+		color: var(--paper);
 	}
 
 	/* ---------- what we do ---------- */
@@ -527,6 +678,26 @@
 	}
 
 	/* ---------- how we work ---------- */
+	.drafting {
+		grid-column: 1 / span 4;
+	}
+	.drawing {
+		margin-top: var(--space-lg);
+		height: min(56vh, 480px);
+	}
+	@media (min-width: 961px) {
+		.drafting {
+			position: sticky;
+			top: 104px;
+			align-self: start;
+		}
+		.steps li {
+			min-height: 38vh;
+		}
+		.steps li:last-child {
+			min-height: 56vh;
+		}
+	}
 	.steps {
 		grid-column: 6 / span 7;
 		list-style: none;
@@ -548,8 +719,13 @@
 		font-family: var(--font-display);
 		font-size: 3.5rem;
 		line-height: 0.9;
-		color: var(--fold-teal);
+		color: var(--ink-muted);
+		transition: color 0.4s ease;
 		font-variant-numeric: lining-nums;
+	}
+
+	.reached .step-n {
+		color: var(--fold-teal);
 	}
 
 	/* ---------- who ---------- */
@@ -729,17 +905,30 @@
 		.who-copy,
 		.contact-intro,
 		.contact-form,
-		.cover-copy {
+		.drafting,
+		.cover-copy,
+		.cover-mark {
 			grid-column: 1 / -1;
 		}
 		.grid {
 			row-gap: var(--space-lg);
 		}
+		.cover {
+			height: auto;
+			max-height: none;
+			row-gap: var(--space-lg);
+			padding-top: var(--space-lg);
+		}
 		.cover-mark {
-			width: clamp(200px, 48vw, 360px);
-			right: -60px;
-			bottom: -12%;
-			opacity: 0.18;
+			height: min(96vw, 440px);
+		}
+		.drawing {
+			height: min(100vw, 420px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.still {
+			display: none;
 		}
 	}
 	@media (max-width: 760px) {
