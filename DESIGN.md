@@ -119,7 +119,7 @@ All colors come from the logo (`brand/dafold-logo.svg`). The palette is delibera
 ### Named Rules
 - **The Logo Rule.** No color enters the site that isn't in the logo or derived from paper. No purple, no gradients across sections, no status rainbow.
 - **The Lit-Side Rule.** `fold-teal-light` lives only on `fold-ink`.
-- **The Gradient Rule.** The teal gradient from `#34A7AC` to `#137395` belongs to the logo mark alone and is never used as a background. The lighter teals of the cover's inner light stay inside the mark as well.
+- **The Gradient Rule.** The teal gradient from `#34A7AC` to `#137395` belongs to the logo mark alone and is never used as a background.
 
 ## Typography
 
@@ -144,8 +144,9 @@ Provisional until the brand typography rule is supplied.
 - The page is a vertical sequence of **panels**, each at least one viewport tall on desktop. Panel padding uses `spacing.panel`.
 - Five panels make the first sheet: **01 Cover** (the problem and the primary action), **02 What we do** (software engineering and consulting), **03 How we work**, **04 Who's behind it** (anonymous, with the founders' engineering background) and **05 Back of the sheet** (the contact form, on `fold-ink`).
 - Content sits on a 12-column grid with generous left alignment. Text never centers across the full width.
-- The **Cover** is on `fold-ink`, like the contact panel, so the page opens and closes on the back of the sheet. Seven tangled threads pull tight into the mark once, in about four seconds, and the solid mark then carries a slow light inside the ribbon. The light has a visible pause button, stops off-screen, and is absent under reduced motion.
-- **How we work** drafts the mark beside the four steps as the reader scrolls: Listen rules the guides, Map draws the outline, Build fills it, Hand over finishes it. It doesn't glow, and the panel has no fold effect, so only one thing moves at a time.
+- The **Cover** is on `fold-ink`, like the contact panel, so the page opens and closes on the back of the sheet. A tangled brain made of seven threads pulls straight into the mark once, in about four seconds, and ends as the still, solid logo. Clicking the mark plays it again. There is no glow and no hover effect.
+- **How we work** drafts the mark beside the four steps as the reader scrolls: Listen rules the guides, Map draws the outline, Build fills it, Hand over finishes it. The panel has no fold effect, so only one thing moves at a time.
+- The **Footer** mirrors the cover: the folded mark on the left opens panel by panel as the reader reaches the end of the page, beside the headline.
 - Each crease carries printer's fold marks: short 14px ticks at both page edges. There are no panel numbers. The only numerals are the four steps of "How a project unfolds", where the order matters.
 - Breakpoints: 640px, 960px and 1280px. Below 960px the fold animation turns off, and panels stack flat, separated by drawn creases.
 

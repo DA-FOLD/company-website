@@ -1,38 +1,24 @@
 <script lang="ts">
 	import LogoMark from '#lib/LogoMark.svelte';
 	import Arrow from '#lib/Arrow.svelte';
-	import GlowMark from '#lib/GlowMark.svelte';
 	import DraftMark from '#lib/DraftMark.svelte';
-	import { createStrands } from '#lib/strands.js';
+	import UnfoldMark from '#lib/UnfoldMark.svelte';
+	import { createUntangle } from '#lib/untangle.js';
 	import { clamp } from '#lib/logo.js';
 
 	let scrolled = $state(false);
 
-	/* ---------- cover: the tangle pulls tight into the mark ---------- */
+	/* ---------- cover: a tangled brain pulls straight into the mark ---------- */
 	let cover: HTMLElement;
 	let coverCopy: HTMLElement;
 	let coverSpot: HTMLElement;
 	let coverCanvas: HTMLCanvasElement;
-	let onCover = $state(true); // the bar takes the colour of the sheet beneath it
-	let solid = $state(false);
-	let still = $state(false);
+	let onInk = $state(true); // the bar takes the colour of the sheet beneath it
+	let untangle: ReturnType<typeof createUntangle> | undefined;
 
 	$effect(() => {
-		const strands = createStrands({
-			host: cover,
-			canvas: coverCanvas,
-			spot: coverSpot,
-			onsolid: () => (solid = true),
-			area(mark, W, rel) {
-				const copy = rel(coverCopy);
-				const bottom = mark.y + 467 * mark.s - 4;
-				if (copy.right > mark.x) return { left: 20, right: W - 20, top: copy.bottom + 14, bottom };
-				const cx = mark.x + 150 * mark.s;
-				const r = Math.min(W - cx + 30, cx - copy.right - 12);
-				return { left: cx - r, right: cx + r, top: 28, bottom };
-			}
-		});
-		return strands.destroy;
+		untangle = createUntangle({ host: cover, canvas: coverCanvas, spot: coverSpot, copy: coverCopy });
+		return untangle.destroy;
 	});
 
 	const steps = [
@@ -60,27 +46,22 @@
 	let progress = $state(4); // finished without JavaScript or with reduced motion
 	let reached = $derived(Math.min(steps.length, Math.floor(progress) + 1));
 
-	$effect(() => {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		let raf = 0, now = -1;
-		const target = () => {
-			const line = innerHeight * 0.62;
-			if (innerWidth <= 960) {
-				const r = drafting.getBoundingClientRect(); // stacked: drawn while it crosses the screen
-				return 4 * clamp((innerHeight * 0.95 - r.top) / (innerHeight * 0.75));
-			}
-			const tops = [...stepList.children].map((li) => li.getBoundingClientRect().top);
-			tops.push(stepList.getBoundingClientRect().bottom);
-			const i = tops.findLastIndex((y) => y <= line);
-			if (i < 0) return 0;
-			return i >= steps.length ? 4 : i + clamp((line - tops[i]) / (tops[i + 1] - tops[i]));
-		};
+	/* ---------- footer: the folded mark opens as the page runs out ---------- */
+	let contact: HTMLElement;
+	let foot: HTMLElement;
+	let footMark: HTMLElement;
+	let opened = $state(1);
+	let footNear = $state(false);
+
+	/** Follow `target` with a little inertia whenever the page moves. */
+	function follow(target: () => number, set: (v: number) => void) {
+		let raf = 0, now = NaN;
 		const tick = () => {
 			raf = 0;
 			const to = target();
-			now = now < 0 ? to : now + (to - now) * 0.16;
-			if (Math.abs(to - now) < 0.003) now = to;
-			progress = now;
+			now = Number.isNaN(now) ? to : now + (to - now) * 0.16;
+			if (Math.abs(to - now) < 0.002) now = to;
+			set(now);
 			if (now !== to) raf = requestAnimationFrame(tick);
 		};
 		const kick = () => (raf ||= requestAnimationFrame(tick));
@@ -92,6 +73,37 @@
 			removeEventListener('scroll', kick);
 			removeEventListener('resize', kick);
 		};
+	}
+
+	function drafted() {
+		const line = innerHeight * 0.62;
+		if (innerWidth <= 960) {
+			const r = drafting.getBoundingClientRect(); // stacked: drawn while it crosses the screen
+			return 4 * clamp((innerHeight * 0.95 - r.top) / (innerHeight * 0.75));
+		}
+		const tops = [...stepList.children].map((li) => li.getBoundingClientRect().top);
+		tops.push(stepList.getBoundingClientRect().bottom);
+		const i = tops.findLastIndex((y) => y <= line);
+		if (i < 0) return 0;
+		return i >= steps.length ? 4 : i + clamp((line - tops[i]) / (tops[i + 1] - tops[i]));
+	}
+
+	$effect(() => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const stops = [
+			follow(drafted, (v) => (progress = v)),
+			follow(
+				() => {
+					const page = foot.getBoundingClientRect(), r = footMark.getBoundingClientRect();
+					footNear ||= page.top < innerHeight * 2;
+					// begins with half of the mark in view, and lies flat just before the page ends
+					const rest = Math.min((page.bottom - r.bottom) * 0.8, innerHeight * 0.22);
+					return clamp((innerHeight - r.top - r.height * 0.5) / (r.height * 0.5 + rest));
+				},
+				(v) => (opened = v)
+			)
+		];
+		return () => stops.forEach((stop) => stop());
 	});
 
 	type Status = 'idle' | 'sending' | 'sent' | 'error';
@@ -161,13 +173,13 @@
 <svelte:window
 	onscroll={() => {
 		scrolled = window.scrollY > 8;
-		onCover = window.scrollY < cover.offsetHeight - 36;
+		onInk = window.scrollY < cover.offsetHeight - 36 || contact.getBoundingClientRect().top < 36;
 	}}
 />
 
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="bar" class:scrolled class:on-ink={onCover}>
+<header class="bar" class:scrolled class:on-ink={onInk}>
 	<a class="brand" href="#top" aria-label="DA FØLD, back to top">
 		<LogoMark id="nav-mark" class="brand-mark" />
 		<span class="brand-word">DA FØLD</span>
@@ -179,13 +191,13 @@
 			<li><a href="#who">Who we are</a></li>
 		</ul>
 	</nav>
-	<a class="btn btn-small" class:btn-on-ink={onCover} href="#contact">Book a conversation</a>
+	<a class="btn btn-small" class:btn-on-ink={onInk} href="#contact">Book a conversation</a>
 </header>
 
 <main id="main" class="sheet">
 	<!-- Panel 1: cover -->
 	<section id="top" class="panel cover" aria-labelledby="cover-title" bind:this={cover}>
-		<canvas class="strands" aria-hidden="true" bind:this={coverCanvas}></canvas>
+		<canvas class="threads" aria-hidden="true" bind:this={coverCanvas}></canvas>
 		<div class="cover-copy" bind:this={coverCopy}>
 			<h1 id="cover-title">Your operations, <em>unfolded.</em></h1>
 			<p class="lede">
@@ -198,14 +210,8 @@
 				<a class="text-link on-ink" href="#how-we-work">See how we work</a>
 			</div>
 		</div>
-		<div class="cover-mark" bind:this={coverSpot}>
-			<div class="solid"><GlowMark id="cover-mark" glow={solid} paused={still} /></div>
-		</div>
-		<button type="button" class="still" aria-pressed={still} onclick={() => (still = !still)}>
-			<svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true">
-				<path d={still ? 'M2 1l9 5-9 5z' : 'M2 1h3v10H2zM7 1h3v10H7z'} />
-			</svg>
-			Pause glow
+		<button type="button" class="cover-mark" bind:this={coverSpot} onclick={() => untangle?.play()} aria-label="Play the logo animation again">
+			<span class="solid"><LogoMark id="cover-mark" /></span>
 		</button>
 	</section>
 
@@ -274,7 +280,7 @@
 	</section>
 
 	<!-- Panel 5: the back of the sheet -->
-	<section id="contact" class="panel fold back" aria-labelledby="contact-title">
+	<section id="contact" bind:this={contact} class="panel fold back" aria-labelledby="contact-title">
 		<div class="grid">
 			<div class="contact-intro">
 				<h2 id="contact-title" class="panel-title">Tell us where it's tangled.</h2>
@@ -367,10 +373,21 @@
 	</section>
 </main>
 
-<footer class="foot">
-	<LogoMark id="foot-mark" class="foot-mark" />
-	<p>DA FØLD · Software engineering &amp; consulting</p>
-	<p>© {new Date().getFullYear()} DA FØLD</p>
+<footer class="foot" bind:this={foot}>
+	<div class="foot-mark" bind:this={footMark}><UnfoldMark progress={opened} wanted={footNear} /></div>
+	<div class="foot-copy">
+		<p class="sign-off">Your operations, <em>unfolded.</em></p>
+		<ul>
+			<li><a href="#what-we-do">What we do</a></li>
+			<li><a href="#how-we-work">How we work</a></li>
+			<li><a href="#who">Who we are</a></li>
+			<li><a href="#contact">Book a conversation</a></li>
+		</ul>
+	</div>
+	<div class="foot-line">
+		<p>DA FØLD · Software engineering &amp; consulting</p>
+		<p>© {new Date().getFullYear()} DA FØLD</p>
+	</div>
 </footer>
 
 <style>
@@ -574,9 +591,9 @@
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		column-gap: clamp(16px, 2.5vw, 40px);
-		padding: 8px clamp(16px, 6vw, 96px) 124px;
+		padding: 12px clamp(16px, 6vw, 96px) 56px;
 	}
-	.strands {
+	.threads {
 		position: absolute;
 		inset: 0;
 		width: 100%;
@@ -620,39 +637,27 @@
 		grid-column: 8 / -1;
 		min-height: 0;
 		position: relative;
+		background: none;
+		border: 0;
+		cursor: pointer;
 	}
 	/* The canvas controls this opacity. If scripts never run, the mark simply appears. */
 	.solid {
 		position: absolute;
 		inset: 0;
+		display: block;
 		opacity: 0;
 		animation: appear 0.6s 6s both;
+	}
+	.solid :global(svg) {
+		width: 100%;
+		height: 100%;
 	}
 	@keyframes appear {
 		to {
 			opacity: 1;
 		}
 	}
-	.still {
-		position: absolute;
-		right: clamp(16px, 6vw, 96px);
-		bottom: 20px;
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		min-height: 44px;
-		padding: 0 4px;
-		background: none;
-		border: 0;
-		color: var(--ink-text-muted);
-		font: 500 0.875rem/1 var(--font-body);
-		letter-spacing: 0.02em;
-		cursor: pointer;
-	}
-	.still:hover {
-		color: var(--paper);
-	}
-
 	/* ---------- what we do ---------- */
 	.offers {
 		grid-column: 6 / span 7;
@@ -834,24 +839,63 @@
 		color: var(--fold-ink);
 	}
 
-	/* ---------- footer ---------- */
+	/* ---------- footer: the cover again, mirrored ---------- */
 	.foot {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-md) var(--space-lg);
-		padding: var(--space-lg) clamp(16px, 6vw, 96px);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-rows: 1fr auto;
+		column-gap: clamp(24px, 6vw, 96px);
+		min-height: min(100svh, 900px);
+		padding: var(--space-xl) clamp(16px, 6vw, 96px) var(--space-lg);
 		background: var(--fold-ink);
 		color: var(--ink-foot-text);
 		font-size: 0.875rem;
 		border-top: 1px solid var(--ink-foot-line);
+		overflow: clip;
 	}
-	.foot :global(.foot-mark) {
-		width: 18px;
-		height: auto;
+	.foot-mark {
+		height: min(68svh, 620px);
+		align-self: center;
 	}
-	.foot p:last-child {
-		margin-left: auto;
+	.foot-copy {
+		align-self: center;
+	}
+	.sign-off {
+		font-family: var(--font-display);
+		font-size: clamp(2.5rem, 4vw + 0.75rem, 5rem);
+		line-height: 1;
+		letter-spacing: -0.015em;
+		color: var(--paper);
+	}
+	.sign-off em {
+		color: var(--fold-teal-light);
+		display: block;
+	}
+	.foot ul {
+		list-style: none;
+		margin-top: var(--space-lg);
+		font-size: 1.0625rem;
+	}
+	.foot li a {
+		display: inline-block;
+		padding: 9px 0;
+		color: var(--ink-text-muted);
+		text-decoration: none;
+	}
+	.foot li a:hover {
+		color: var(--paper);
+		text-decoration: underline;
+	}
+	.foot :focus-visible {
+		outline-color: var(--fold-teal-light);
+	}
+	.foot-line {
+		grid-column: 1 / -1;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-sm) var(--space-lg);
+		margin-top: var(--space-lg);
 	}
 
 	/* ---------- the unfold (desktop, motion allowed, supporting browsers) ---------- */
@@ -926,11 +970,6 @@
 			height: min(100vw, 420px);
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.still {
-			display: none;
-		}
-	}
 	@media (max-width: 760px) {
 		.bar nav {
 			display: none;
@@ -947,8 +986,13 @@
 		.step-n {
 			font-size: 2.5rem;
 		}
-		.foot p:last-child {
-			margin-left: 0;
+		.foot {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: none;
+			row-gap: var(--space-lg);
+		}
+		.foot-mark {
+			height: min(110vw, 460px);
 		}
 	}
 	@media (max-width: 400px) {
