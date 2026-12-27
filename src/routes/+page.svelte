@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import LogoMark from '#lib/LogoMark.svelte';
 	import Arrow from '#lib/Arrow.svelte';
 	import DraftMark from '#lib/DraftMark.svelte';
-	import UnfoldMark from '#lib/UnfoldMark.svelte';
+	import FoldMark from '#lib/FoldMark.svelte';
 	import { createUntangle } from '#lib/untangle.js';
 	import { clamp } from '#lib/logo.js';
 
@@ -45,14 +46,9 @@
 	let stepList: HTMLElement;
 	let drafting: HTMLElement;
 	let progress = $state(4); // finished without JavaScript or with reduced motion
-	let reached = $derived(Math.min(steps.length, Math.floor(progress) + 1));
+	let reached = $state(4);
 
-	/* ---------- footer: the folded mark opens as the page runs out ---------- */
 	let contact: HTMLElement;
-	let foot: HTMLElement;
-	let footMark: HTMLElement;
-	let opened = $state(1);
-	let footNear = $state(false);
 
 	/** Follow `target` with a little inertia whenever the page moves. */
 	function follow(target: () => number, set: (v: number) => void) {
@@ -91,28 +87,36 @@
 
 	$effect(() => {
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		const stops = [
-			follow(drafted, (v) => (progress = v)),
-			follow(
-				() => {
-					const page = foot.getBoundingClientRect(), r = footMark.getBoundingClientRect();
-					footNear ||= page.top < innerHeight * 2;
-					// begins with half of the mark in view, and lies flat just before the page ends
-					const rest = Math.min((page.bottom - r.bottom) * 0.8, innerHeight * 0.22);
-					return clamp((innerHeight - r.top - r.height * 0.5) / (r.height * 0.5 + rest));
-				},
-				(v) => (opened = v)
-			)
-		];
-		return () => stops.forEach((stop) => stop());
+		return follow(drafted, (v) => {
+			progress = v;
+			const line = innerHeight * 0.62; // a step lights up as it reaches the reader, wherever the drawing is
+			reached = [...stepList.children].filter((li) => li.getBoundingClientRect().top <= line).length;
+		});
 	});
+
+	// Only what the rest of the page already promises.
+	const questions = [
+		{
+			ask: 'Will it disrupt the work?',
+			answer: 'We build in small, working pieces that your team can use and react to early. The software bends to how you run, not the other way round.'
+		},
+		{
+			ask: 'Will we be locked in?',
+			answer: 'No. What we make is documented and explained, so your team owns it.'
+		},
+		{
+			ask: "What if we don't need software?",
+			answer: 'Then we will say so. You still keep the map of where the work gets stuck, whether or not we build anything.'
+		}
+	];
 
 	type Status = 'idle' | 'sending' | 'sent' | 'error';
 	let status: Status = $state('idle');
 	let serverMessage = $state('');
+	let thanks = $state<HTMLElement>();
 
-	let form = $state({ name: '', email: '', projectType: '', details: '' });
-	let touched = $state({ name: false, email: false, projectType: false, details: false });
+	let form = $state({ name: '', email: '', projectType: '', details: '', website: '' });
+	let touched = $state({ name: false, email: false, projectType: false });
 	let submitted = $state(false);
 
 	const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -124,8 +128,7 @@
 			: EMAIL_RE.test(form.email.trim())
 				? ''
 				: 'That email address looks incomplete. Check it and try again.',
-		projectType: form.projectType.trim() ? '' : 'A few words is enough, for example "stock and invoicing".',
-		details: form.details.trim() ? '' : 'Describe what is slowing the work down, even roughly.'
+		projectType: form.projectType.trim() ? '' : 'A few words is enough, for example "stock and invoicing".'
 	});
 
 	const show = (k: keyof typeof touched) => (touched[k] || submitted) && errors[k];
@@ -148,12 +151,17 @@
 					name: form.name.trim(),
 					email: form.email.trim(),
 					projectType: form.projectType.trim(),
-					details: form.details.trim()
+					details: form.details.trim(),
+					website: form.website
 				})
 			});
 			const data = await res.json().catch(() => ({}));
 			if (res.ok && data.success) {
 				status = 'sent';
+				// The form is gone, so the page got shorter: bring the answer to the reader.
+				await tick();
+				thanks?.focus({ preventScroll: true });
+				thanks?.scrollIntoView({ block: 'center' });
 			} else {
 				status = 'error';
 				serverMessage = data.message ?? '';
@@ -164,8 +172,8 @@
 	}
 
 	function reset() {
-		form = { name: '', email: '', projectType: '', details: '' };
-		touched = { name: false, email: false, projectType: false, details: false };
+		form = { name: '', email: '', projectType: '', details: '', website: '' };
+		touched = { name: false, email: false, projectType: false };
 		submitted = false;
 		status = 'idle';
 	}
@@ -174,7 +182,7 @@
 <svelte:window
 	onscroll={() => {
 		scrolled = window.scrollY > 8;
-		onInk = window.scrollY < cover.offsetHeight - 36 || contact.getBoundingClientRect().top < 36;
+		onInk = window.scrollY < cover.offsetHeight - 36 || contact.getBoundingClientRect().top <= 73;
 	}}
 />
 
@@ -201,6 +209,7 @@
 		<canvas class="threads" aria-hidden="true" bind:this={coverCanvas}></canvas>
 		<div class="cover-copy" bind:this={coverCopy}>
 			<h1 id="cover-title">Your operations, <em>unfolded.</em></h1>
+			<p class="in-short">Custom software and consulting for mid-sized companies.</p>
 			<p class="lede">
 				Most mid-sized companies run on a tangle of spreadsheets, disconnected systems and steps done by
 				hand. DA FØLD is a software engineering and consulting studio. We find the folds where time and
@@ -219,7 +228,7 @@
 	<!-- Panel 2 -->
 	<section id="what-we-do" class="panel fold" aria-labelledby="what-title">
 		<div class="grid">
-			<h2 id="what-title" class="panel-title">Two ways we help.</h2>
+			<h2 id="what-title" class="wide-title">Two ways we help.</h2>
 			<div class="offers">
 				<div class="offer">
 					<h3>Custom software engineering</h3>
@@ -232,9 +241,9 @@
 				<div class="offer">
 					<h3>Consulting</h3>
 					<p>
-						Before anything is built, we look at where time and information get lost and tell you
-						plainly what is worth fixing first. Sometimes the answer is not new software, and we will
-						say so.
+						Not sure you need new software? Start here. We trace where time and information get lost,
+						write it down, and tell you plainly what is worth fixing first. You keep the map, whether or
+						not we build anything. Sometimes the answer is not new software, and we will say so.
 					</p>
 				</div>
 			</div>
@@ -265,37 +274,53 @@
 	<!-- Panel 4 -->
 	<section id="who" class="panel fold" aria-labelledby="who-title">
 		<div class="grid">
-			<h2 id="who-title" class="panel-title">Small, on purpose.</h2>
+			<p class="statement">
+				You work directly with the engineers who write the code. There are no account managers in between.
+			</p>
+			<h2 id="who-title" class="who-title">Small, on purpose.</h2>
 			<div class="who-copy">
-				<p class="statement">
-					You work directly with the engineers who write the code. There are no account managers in
-					between.
-				</p>
 				<p>
-					DA FØLD was founded by software engineers with formal training in software engineering
-					(BSc). We are a young studio and take on a small number of projects at a time, so each one
+					DA FØLD was founded by software engineers, one of whom holds a BSc in Software Engineering. We
+					are a young studio and take on a small number of projects at a time, so each one
 					has the founders' full attention.
 				</p>
 			</div>
 		</div>
 	</section>
 
-	<!-- Panel 5: the back of the sheet -->
+	<!-- Panel 5 -->
+	<section id="questions" class="panel" aria-labelledby="questions-title">
+		<div class="grid">
+			<h2 id="questions-title" class="panel-title">Fair questions.</h2>
+			<div class="questions">
+				{#each questions as q (q.ask)}
+					<div>
+						<h3>{q.ask}</h3>
+						<p>{q.answer}</p>
+					</div>
+				{/each}
+			</div>
+		</div>
+	</section>
+
+	<!-- Panel 6: the back of the sheet -->
 	<section id="contact" bind:this={contact} class="panel fold back" aria-labelledby="contact-title">
 		<div class="grid">
 			<div class="contact-intro">
 				<h2 id="contact-title" class="panel-title">Tell us where it's tangled.</h2>
 				<p>
-					A first conversation costs nothing and commits you to nothing. Describe the problem in your
-					own words, and one of the founders will reply personally.
+					Tell us what is slowing the work down. One of the founders will read it and reply personally to
+					arrange a first conversation. It costs nothing and commits you to nothing.
 				</p>
 			</div>
 
-			<div class="contact-form" aria-live="polite">
+			<div class="contact-form">
 				{#if status === 'sent'}
 					<div class="sent">
-						<h3>Thank you. Your message is with us.</h3>
-						<p>We will reply to {form.email.trim()} as soon as we have read it properly.</p>
+						<h3 tabindex="-1" bind:this={thanks}>Thank you. Your message is with us.</h3>
+						<p>
+							One of the founders will read it and reply to {form.email.trim()} to arrange a conversation.
+						</p>
 						<button type="button" class="text-link on-ink" onclick={reset}>Send another message</button>
 					</div>
 				{:else}
@@ -342,18 +367,14 @@
 							/>
 							{#if show('projectType')}<p class="err" id="e-projectType">{errors.projectType}</p>{/if}
 						</div>
-						<div class="field" class:invalid={show('details')}>
-							<label for="f-details">Tell us more</label>
-							<textarea
-								id="f-details"
-								name="details"
-								rows="4"
-								bind:value={form.details}
-								onblur={() => (touched.details = true)}
-								aria-invalid={show('details') ? 'true' : undefined}
-								aria-describedby={show('details') ? 'e-details' : undefined}
-							></textarea>
-							{#if show('details')}<p class="err" id="e-details">{errors.details}</p>{/if}
+						<div class="field">
+							<label for="f-details">Tell us more (optional)</label>
+							<textarea id="f-details" name="details" rows="3" bind:value={form.details}></textarea>
+						</div>
+						<!-- Left empty by people, filled in by bots -->
+						<div class="trap" aria-hidden="true">
+							<label for="f-website">Leave this empty</label>
+							<input id="f-website" name="website" tabindex="-1" autocomplete="off" bind:value={form.website} />
 						</div>
 
 						{#if status === 'error'}
@@ -364,7 +385,7 @@
 						{/if}
 
 						<button class="btn btn-on-ink" type="submit" disabled={status === 'sending'}>
-							{status === 'sending' ? 'Sending…' : 'Send message'}
+							{status === 'sending' ? 'Sending…' : 'Ask for a conversation'}
 							{#if status !== 'sending'}<Arrow />{/if}
 						</button>
 					</form>
@@ -374,8 +395,8 @@
 	</section>
 </main>
 
-<footer class="foot" bind:this={foot}>
-	<div class="foot-mark" bind:this={footMark}><UnfoldMark progress={opened} wanted={footNear} /></div>
+<footer class="foot">
+	<div class="foot-mark"><FoldMark /></div>
 	<div class="foot-copy">
 		<p class="sign-off">Your operations, <em>unfolded.</em></p>
 		<ul>
@@ -414,7 +435,7 @@
 		align-items: center;
 		gap: var(--space-lg);
 		height: 72px;
-		padding: 0 clamp(16px, 4vw, 48px);
+		padding: 0 max(clamp(16px, 4vw, 48px), (100% - 1376px) / 2);
 		background: var(--paper);
 		border-bottom: 1px solid transparent;
 		transition:
@@ -592,7 +613,7 @@
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		column-gap: clamp(16px, 2.5vw, 40px);
-		padding: 12px clamp(16px, 6vw, 96px) 124px;
+		padding: 12px max(clamp(16px, 6vw, 96px), (100% - 1280px) / 2) 124px;
 	}
 	.threads {
 		position: absolute;
@@ -617,6 +638,9 @@
 	h1 em {
 		font-style: italic;
 		color: var(--fold-teal-light);
+	}
+	.in-short {
+		display: none;
 	}
 	.lede {
 		margin-top: var(--space-lg);
@@ -666,22 +690,40 @@
 		}
 	}
 	/* ---------- what we do ---------- */
+	/* an open sheet: two pages either side of the crease */
+	.wide-title {
+		grid-column: 1 / -1;
+		font-size: clamp(2.5rem, 5vw, 4.5rem);
+		line-height: 1;
+		letter-spacing: -0.015em;
+	}
 	.offers {
-		grid-column: 6 / span 7;
+		grid-column: 1 / -1;
 		display: grid;
-		gap: var(--space-xl);
+		grid-template-columns: 1fr 1fr;
+	}
+	.offer {
+		padding-right: clamp(24px, 5vw, 80px);
 	}
 	.offer + .offer {
-		padding-top: var(--space-xl);
-		border-top: 1px solid var(--crease);
+		padding: 0 0 0 clamp(24px, 5vw, 80px);
+		border-left: 1px solid var(--crease);
+	}
+	.offers h3 {
+		font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+	}
+	.offers p {
+		font-size: 1.125rem;
 	}
 	.offer h3,
+	.questions h3,
 	.steps h3 {
 		font-size: clamp(1.625rem, 1vw + 1.25rem, 2.125rem);
 		line-height: 1.15;
 		margin-bottom: var(--space-sm);
 	}
 	.offer p,
+	.questions p,
 	.steps p,
 	.who-copy p,
 	.contact-intro p {
@@ -741,17 +783,33 @@
 	}
 
 	/* ---------- who ---------- */
+	.statement {
+		grid-column: 1 / span 10;
+		font-family: var(--font-display);
+		font-size: clamp(2.125rem, 4.2vw, 3.75rem);
+		line-height: 1.08;
+		letter-spacing: -0.01em;
+		color: var(--fold-ink);
+		max-width: 24ch;
+	}
+	.who-title {
+		grid-column: 1 / span 4;
+		font-size: clamp(1.625rem, 1vw + 1.25rem, 2.125rem);
+	}
 	.who-copy {
 		grid-column: 6 / span 7;
-		display: grid;
-		gap: var(--space-lg);
 	}
-	.who-copy .statement {
-		font-family: var(--font-display);
-		font-size: clamp(1.75rem, 1.5vw + 1.25rem, 2.5rem);
-		line-height: 1.15;
-		color: var(--fold-ink);
-		max-width: 26ch;
+
+	/* ---------- questions ---------- */
+	.questions {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: clamp(24px, 4vw, 64px);
+	}
+	.questions > div {
+		border-top: 1px solid var(--crease);
+		padding-top: var(--space-md);
 	}
 
 	/* ---------- back of the sheet ---------- */
@@ -797,7 +855,7 @@
 		width: 100%;
 		background: transparent;
 		border: 0;
-		border-bottom: 1px solid var(--ink-line);
+		border-bottom: 1px solid var(--ink-line-hover);
 		border-radius: 0;
 		padding: 10px 0;
 		color: var(--paper);
@@ -811,7 +869,7 @@
 	}
 	.field input:hover,
 	.field textarea:hover {
-		border-bottom-color: var(--ink-line-hover);
+		border-bottom-color: var(--ink-text-muted);
 	}
 	.field input:focus,
 	.field textarea:focus {
@@ -819,8 +877,7 @@
 		border-bottom: 2px solid var(--fold-teal-light);
 		padding-bottom: 9px;
 	}
-	.field.invalid input,
-	.field.invalid textarea {
+	.field.invalid input {
 		border-bottom-color: var(--ink-error);
 	}
 	.err,
@@ -828,6 +885,13 @@
 		margin-top: 8px;
 		font-size: 0.9rem;
 		color: var(--ink-error);
+	}
+	.trap {
+		position: absolute;
+		left: -9999px;
+	}
+	.sent h3:focus {
+		outline: none;
 	}
 	form .btn {
 		justify-self: start;
@@ -853,7 +917,7 @@
 		grid-template-rows: 1fr auto;
 		column-gap: clamp(24px, 6vw, 96px);
 		min-height: min(100svh, 900px);
-		padding: var(--space-xl) clamp(16px, 6vw, 96px) var(--space-lg);
+		padding: var(--space-xl) max(clamp(16px, 6vw, 96px), (100% - 1280px) / 2) var(--space-lg);
 		background: var(--fold-ink);
 		color: var(--ink-foot-text);
 		font-size: 0.875rem;
@@ -922,18 +986,18 @@
 				transform-origin: 50% 0;
 				animation: unfold linear both;
 				animation-timeline: view();
-				animation-range: entry 0% entry 85%;
+				animation-range: entry 0% entry 55%;
 			}
 			.fold::before {
 				animation: crease-shade linear both;
 				animation-timeline: view();
-				animation-range: entry 0% entry 85%;
+				animation-range: entry 0% entry 55%;
 			}
 		}
 	}
 	@keyframes unfold {
 		from {
-			transform: perspective(1800px) rotateX(-58deg);
+			transform: perspective(1800px) rotateX(-35deg);
 		}
 		to {
 			transform: perspective(1800px) rotateX(0deg);
@@ -951,7 +1015,8 @@
 	/* ---------- responsive ---------- */
 	@media (max-width: 960px) {
 		.panel-title,
-		.offers,
+		.statement,
+		.who-title,
 		.steps,
 		.who-copy,
 		.contact-intro,
@@ -963,6 +1028,19 @@
 		}
 		.grid {
 			row-gap: var(--space-lg);
+		}
+		.offers,
+		.questions {
+			grid-template-columns: 1fr;
+			gap: var(--space-lg);
+		}
+		.offer {
+			padding: 0;
+		}
+		.offer + .offer {
+			padding: var(--space-lg) 0 0;
+			border-left: 0;
+			border-top: 1px solid var(--crease);
 		}
 		.cover {
 			height: auto;
@@ -997,6 +1075,13 @@
 			order: 1;
 			font-size: clamp(2.75rem, 12.4vw, 3.5rem);
 		}
+		.in-short {
+			display: block;
+			order: 1;
+			margin-top: 12px;
+			text-wrap: balance;
+			color: var(--ink-text-muted);
+		}
 		.cover .btn {
 			order: 2;
 			margin-top: 20px;
@@ -1004,7 +1089,7 @@
 		.cover-mark {
 			order: 3;
 			margin-top: 16px;
-			height: clamp(264px, 100svh - 338px, 400px);
+			height: clamp(248px, 100svh - 402px, 400px);
 		}
 		.solid {
 			bottom: auto;

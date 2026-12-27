@@ -28,8 +28,11 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	const projectType = field('projectType');
 	const details = field('details');
 
-	if (!name || !email || !projectType || !details) {
-		return json({ success: false, message: 'All fields are required.' }, { status: 400 });
+	// A field people never see. Bots get a polite answer and nothing is sent.
+	if (field('website')) return json({ success: true, message: 'Message sent.' });
+
+	if (!name || !email || !projectType) {
+		return json({ success: false, message: 'Name, email and what needs untangling are required.' }, { status: 400 });
 	}
 	if (!EMAIL_RE.test(email) || name.length > 200 || projectType.length > 300 || details.length > 5000) {
 		return json({ success: false, message: 'Please check the details and try again.' }, { status: 400 });
@@ -42,7 +45,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			body: JSON.stringify({
 				...EMAILJS,
 				accessToken: platform?.env?.EMAILJS_ACCESS_TOKEN ?? EMAILJS.accessToken,
-				template_params: { name, email, projectType, details }
+				template_params: { name, email, projectType, details: details || '(left empty)' }
 			})
 		});
 

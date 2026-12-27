@@ -142,12 +142,12 @@ Provisional until the brand typography rule is supplied.
 ## Layout
 
 - The page is a vertical sequence of **panels**, each at least one viewport tall on desktop. Panel padding uses `spacing.panel`.
-- Five panels make the first sheet: **01 Cover** (the problem and the primary action), **02 What we do** (software engineering and consulting), **03 How we work**, **04 Who's behind it** (anonymous, with the founders' engineering background) and **05 Back of the sheet** (the contact form, on `fold-ink`).
+- Six panels make the first sheet: **01 Cover** (the problem and the primary action), **02 What we do** (software engineering and consulting), **03 How we work**, **04 Who's behind it** (anonymous, with the founders' engineering background), **05 Fair questions** (the objections a buyer has, answered only with what the site already promises) and **06 Back of the sheet** (the contact form, on `fold-ink`).
 - Content sits on a 12-column grid with generous left alignment. Text never centers across the full width.
 - The **Cover** is on `fold-ink`, like the contact panel, so the page opens and closes on the back of the sheet. Seven lines flow in under the words, climb through the stem of a brain and draw it. The brain gets scrambled, then the lines pull straight along the mark. All of them keep the curve and stop at the stem, so the lines that lead in run straight through it. Those lines then flow into the mark, the outer edge closes the silhouette, and the mark becomes the still, solid logo with nothing attached. It plays once, in under five seconds. Clicking the mark switches between solid and drawn with its lines. There is no glow and no hover effect.
 - On **phones** the same lines fall down the right margin, turn under the drawing and rise into it. The order is headline, button, drawing, words, so the drawing is on the first screen.
 - **How we work** drafts the mark beside the four steps as the reader scrolls: Listen rules the guides, Map draws the outline, Build fills it, Hand over finishes it. The panel has no fold effect, so only one thing moves at a time.
-- The **Footer** mirrors the cover: the folded mark on the left opens panel by panel as the reader reaches the end of the page, beside the headline.
+- The **Footer** mirrors the cover. The six panels of the ribbon fold up into a small box, which turns once and opens again, in a loop. It only runs on screen, and pressing it holds it still.
 - Each crease carries printer's fold marks: short 14px ticks at both page edges. There are no panel numbers. The only numerals are the four steps of "How a project unfolds", where the order matters.
 - Breakpoints: 640px, 960px and 1280px. Below 960px the fold animation turns off, and panels stack flat, separated by drawn creases.
 
