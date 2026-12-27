@@ -64,35 +64,107 @@ const pieceDefs = Object.entries(PIECES).map(([k, d]) => `<mask id="~c-${k}" mas
 
 const out = {};
 
-/* ---------- 1. Unfold: one strip, opened crease by crease ---------- */
+/* ---------- 1. Unfold: a rolled-up strip that opens towards you, in real 3D, baked to SMIL ---------- */
 {
-	const hinge = {
-		arm: [[126.26, 166.25], [177.51, 202.5]],
-		turn: [[285.01, 97.5], [346.89, 68.13]],
-		roof: [[177.51, 0], [177.51, 54.38]],
-		side: [[0.01, 76.25], [44.39, 108.75]],
-		hull: [[0.01, 282.5], [44.39, 275]],
-		bar: [[177.51, 248.75], [177.51, 311.25]]
+	const FPS = 30, END = 2.7, F = Math.round(END * FPS), CAM = 950, MID = [173.5, 233.5];
+	// The short bar is rolled up in three so that it hides inside the packet.
+	const X1 = 228, X2 = 278, top = (x) => r(248.75 - (x - 177.51) * 0.3927), low = (x) => r(311.25 - (x - 177.51) * 0.4188);
+	const SHAPE = {
+		...PIECES,
+		bar1: `M177.51 248.75L${X1} ${top(X1)}V${low(X1)}L177.51 311.25Z`,
+		bar2: `M${X1} ${top(X1)}L${X2} ${top(X2)}V${low(X2)}L${X1} ${low(X1)}Z`,
+		bar3: `M${X2} ${top(X2)}L314.39 195V240.35C314.53 250.23 309.04 255.74 296.89 261.25L${X2} ${low(X2)}Z`
 	};
-	const at = { arm: 0.35, turn: 0.8, roof: 1.2, side: 1.6, hull: 2.0, bar: 1.0 };
-	let css = handover(2.8);
-	for (const [k, [p, q]] of Object.entries(hinge)) {
-		const a = r((Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI);
-		const t = (s) => `transform:translate(${r(p[0])}px,${r(p[1])}px) rotate(${a}deg) scaleY(${s}) rotate(${-a}deg) translate(${r(-p[0])}px,${r(-p[1])}px)`;
-		css += `
-.~${k}{animation:~${k} .75s ${at[k]}s both}
-.~${k}-s{opacity:0;animation:~dim .75s ${at[k]}s both}
-.~${k}-v{animation:~in .01s ${at[k]}s both}
-@keyframes ~${k}{0%{${t(-1)};animation-timing-function:cubic-bezier(.5,0,.3,1)}72%{${t(1)}}86%{${t(0.93)}}100%{${t(1)}}}`;
+	// Panels in paint order. Each hangs off its parent by a hinge; `t` is when it starts to open, `dur` how long until it lands.
+	// The cascade speeds up, and a child never starts before its parent is past edge-on, so nothing appears from nowhere.
+	const panels = [
+		{ k: 'stem' },
+		{ k: 'bar1', up: 'stem', hinge: [[177.51, 248.75], [177.51, 311.25]], t: 1.4, dur: 0.32 },
+		{ k: 'bar2', up: 'bar1', hinge: [[X1, top(X1)], [X1, low(X1)]], t: 1.6, dur: 0.26 },
+		{ k: 'bar3', up: 'bar2', hinge: [[X2, top(X2)], [X2, low(X2)]], t: 1.76, dur: 0.26 },
+		{ k: 'arm', up: 'stem', hinge: [[126.26, 166.25], [177.51, 202.5]], t: 0.3, dur: 0.62 },
+		{ k: 'turn', up: 'arm', hinge: [[285.01, 97.5], [346.89, 68.13]], t: 0.72, dur: 0.52 },
+		{ k: 'roof', up: 'turn', hinge: [[177.51, 0], [177.51, 54.38]], t: 1.06, dur: 0.46 },
+		{ k: 'side', up: 'roof', hinge: [[0.01, 76.25], [44.39, 108.75]], t: 1.35, dur: 0.42 },
+		{ k: 'hull', up: 'side', hinge: [[0.01, 282.5], [44.39, 275]], t: 1.62, dur: 0.4 }
+	];
+	const LAND = 2.02;
+	const by = Object.fromEntries(panels.map((q) => [q.k, q]));
+	const smooth = (x) => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x));
+	// Peels slowly, falls fast, bends a few degrees past flat, then settles.
+	const angle = (q, t) => {
+		if (!q.hinge) return 0;
+		const u = (t - q.t) / q.dur;
+		if (u <= 0) return 180;
+		if (u < 1) return 180 * (1 - (0.35 * u ** 2 + 0.65 * u ** 2 * (3 - 2 * u)));
+		const v = (t - q.t - q.dur) / 0.16;
+		return -9 * Math.sin(v * Math.PI) * Math.exp(-1.5 * v);
+	};
+	const spin = (pt, q, deg) => { // Rodrigues about the hinge, lifting towards the viewer
+		if (!q.hinge) return pt;
+		const [h, e] = q.hinge, L = Math.hypot(e[0] - h[0], e[1] - h[1]);
+		const probe = PROBE[q.k], u = [(e[0] - h[0]) / L, (e[1] - h[1]) / L];
+		const side = Math.sign(u[0] * (probe[1] - h[1]) - u[1] * (probe[0] - h[0]));
+		const a = (deg * Math.PI / 180) * side, c = Math.cos(a), n = Math.sin(a);
+		const [x, y, z] = [pt[0] - h[0], pt[1] - h[1], pt[2]], d = x * u[0] + y * u[1];
+		return [h[0] + x * c + u[1] * z * n + u[0] * d * (1 - c), h[1] + y * c - u[0] * z * n + u[1] * d * (1 - c), z * c + (u[0] * y - u[1] * x) * n];
+	};
+	const PROBE = { bar1: [200, 270], bar2: [250, 250], bar3: [300, 230], arm: [250, 135], turn: [230, 50], roof: [90, 65], side: [22, 180], hull: [80, 370] };
+	const place = (pt, q, t) => { let p = [...pt, 0]; for (; q; q = by[q.up]) p = spin(p, q, angle(q, t)); return p; };
+	const cmds = (d) => {
+		const o = []; let last;
+		for (const [, c, a] of d.matchAll(/([MLVCZ])([^MLVCZ]*)/g)) {
+			const n = (a.match(/-?[\d.]+/g) || []).map(Number), pts = [];
+			if (c === 'V') pts.push([last[0], n[0]]);
+			else for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+			if (pts.length) last = pts.at(-1);
+			o.push([c === 'V' ? 'L' : c, pts]);
+		}
+		return o;
+	};
+	const zoom = (t) => 0.94 + 0.06 * smooth(t / 1.2) + 0.022 * (t > LAND ? Math.sin(((t - LAND) / 0.34) * Math.PI) * Math.exp(-2.4 * (t - LAND) / 0.34) : 0);
+	const f1 = (n) => +n.toFixed(1);
+	const project = (p, t) => { const m = zoom(t) * CAM / (CAM - p[2]); return `${f1(MID[0] + (p[0] - MID[0]) * m)} ${f1(MID[1] + (p[1] - MID[1]) * m)}`; };
+	const cast = (p, t) => project([p[0] + 0.32 * p[2], p[1] + 0.4 * p[2], 0], t);
+	const draw = (c, q, t, how) => c.map(([m, pts]) => m + pts.map((pt) => how(place(pt, q, t), t)).join(' ')).join('');
+	const frames = Array.from({ length: F + 1 }, (_, f) => (f / F) * END);
+	const track = (name, vals) => `<animate attributeName="${name}" dur="${END}s" fill="freeze" values="${vals.join(';')}"/>`;
+	const LIGHT = [-0.36, -0.48, 0.8];
+	const lit = (q, t) => {
+		const [o, a, b] = [[0, 0], [1, 0], [0, 1]].map((v) => place(v, q, t));
+		const A = a.map((v, i) => v - o[i]), B = b.map((v, i) => v - o[i]);
+		const n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]];
+		const dot = n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2];
+		if (n[2] < 0) return ['#06242f', r(0.62 - 0.3 * Math.max(0, -dot))]; // the back of the sheet
+		return dot > LIGHT[2] ? ['#c9f0f0', r(Math.min(0.28, (dot - LIGHT[2]) * 1.4))] : ['#06242f', r(Math.min(0.7, (LIGHT[2] - dot) * 0.95))];
+	};
+	let defs = '', body = '';
+	for (const q of panels) {
+		const c = cmds(SHAPE[q.k]), d = track('d', frames.map((t) => draw(c, q, t, project)));
+		const L = frames.map((t) => lit(q, t)), up = by[q.up];
+		let g = '';
+		if (up) {
+			defs += `<clipPath id="~u-${q.k}"><path d="${SHAPE[q.up]}"/></clipPath>\n`;
+			g += `<g clip-path="url(#~u-${q.k})"><path d="" fill="#06242F" fill-opacity="0">${track('d', frames.map((t) => draw(c, q, t, cast)))}${track('fill-opacity', frames.map((t) => r(0.34 * smooth(Math.abs(angle(q, t)) / 40) * (1 - smooth(Math.abs(angle(up, t)) / 25)))))}</path></g>`;
+		}
+		g += `<path d="${SHAPE[q.k]}" fill="url(#~a)" stroke="url(#~a)" stroke-width=".8">${d}</path>`;
+		if (q.k === 'turn') g += `<path d="${SHADE}" fill="url(#~b)" fill-opacity="0" style="mix-blend-mode:multiply">${track('d', frames.map((t) => draw(cmds(SHADE), q, t, project)))}${track('fill-opacity', frames.map((t) => r(0.69 * (1 - smooth(Math.abs(angle(q, t)) / 70)))))}</path>`;
+		g += `<path d="${SHAPE[q.k]}" fill-opacity="0">${d}${track('fill', L.map((l) => l[0]))}${track('fill-opacity', L.map((l) => l[1]))}</path>`;
+		// Panels still rolled inside their parent are edge-on when it passes 90 degrees: bring them in exactly then.
+		const show = up?.hinge ? frames.find((t) => angle(up, t) < 90) : 0;
+		body += show ? `<g opacity="0"><set attributeName="opacity" to="1" begin="${r(show)}s" fill="freeze"/>${g}</g>\n` : `<g>${g}</g>\n`;
 	}
-	css += `
-.~stem{transform-origin:152px 467px;animation:~grow .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes ~grow{from{transform:scaleY(0)}to{transform:none}}
-@keyframes ~in{from{opacity:0}to{opacity:1}}
-@keyframes ~dim{0%{opacity:.45}36%{opacity:.75}72%{opacity:0}86%{opacity:.12}100%{opacity:0}}`;
-	const face = (k) => `<path d="${PIECES[k]}" fill="url(#~a)" stroke="url(#~a)" stroke-width=".8"/>${k === 'turn' ? shade : ''}<path class="~${k}-s" d="${PIECES[k]}" fill="#06242F"/>`;
-	const nest = (ks) => (ks.length ? `<g class="~${ks[0]}"><g class="~${ks[0]}-v">${face(ks[0])}${nest(ks.slice(1))}</g></g>` : '');
-	out.unfold = svg('unfold', css, `<g class="~parts"><path class="~stem" d="${PIECES.stem}" fill="url(#~a)" stroke="url(#~a)" stroke-width=".8"/>${nest(['bar'])}${nest(['arm', 'turn', 'roof', 'side', 'hull'])}</g>\n${mark('~mark')}`);
+	const css = `
+.~still{display:none}
+@media (prefers-reduced-motion:reduce){.~live{display:none}.~still{display:block}}`;
+	const fade = (from, to, begin, dur) => `<animate attributeName="opacity" from="${from}" to="${to}" begin="${begin}s" dur="${dur}s" fill="freeze"/>`;
+	defs += `<clipPath id="~all"><path d="${BODY}"/></clipPath>
+<linearGradient id="~g"><stop stop-color="#DDF6F6" stop-opacity="0"/><stop offset=".5" stop-color="#DDF6F6" stop-opacity=".5"/><stop offset="1" stop-color="#DDF6F6" stop-opacity="0"/></linearGradient>\n`;
+	out.unfold = svg('unfold', css, `<g class="~live"><g opacity="0">${fade(0, 1, 0, 0.22)}<set attributeName="opacity" to="0" begin="${END + 0.3}s" fill="freeze"/>
+${body}</g>
+<g opacity="0">${fade(0, 1, END - 0.25, 0.4)}${mark('')}</g>
+<g clip-path="url(#~all)"><g transform="translate(-260 0)"><animateTransform attributeName="transform" type="translate" from="-260 0" to="480 0" begin="${LAND + 0.08}s" dur=".85s" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .3 1" fill="freeze"/><rect y="-140" width="130" height="760" transform="skewX(-22)" fill="url(#~g)"/></g></g></g>
+${mark('~still')}`, defs);
 }
 
 /* ---------- 2. Accordion: pleats that open left to right ---------- */
