@@ -1,0 +1,43 @@
+<svg class="unfold-svg" viewBox="-40 -40 427 547" width="427" height="547" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DA FØLD">
+<style>
+.unfold-parts{opacity:0;animation:unfold-parts 3.1s step-end both}
+.unfold-mark{animation:unfold-mark .25s linear 2.8s both}
+@keyframes unfold-parts{from{opacity:1}to{opacity:0}}
+@keyframes unfold-mark{from{opacity:0}to{opacity:1}}
+.unfold-arm{animation:unfold-arm .75s 0.35s both}
+.unfold-arm-s{opacity:0;animation:unfold-dim .75s 0.35s both}
+.unfold-arm-v{animation:unfold-in .01s 0.35s both}
+@keyframes unfold-arm{0%{transform:translate(126.26px,166.25px) rotate(35.27deg) scaleY(-1) rotate(-35.27deg) translate(-126.26px,-166.25px);animation-timing-function:cubic-bezier(.5,0,.3,1)}72%{transform:translate(126.26px,166.25px) rotate(35.27deg) scaleY(1) rotate(-35.27deg) translate(-126.26px,-166.25px)}86%{transform:translate(126.26px,166.25px) rotate(35.27deg) scaleY(0.93) rotate(-35.27deg) translate(-126.26px,-166.25px)}100%{transform:translate(126.26px,166.25px) rotate(35.27deg) scaleY(1) rotate(-35.27deg) translate(-126.26px,-166.25px)}}
+.unfold-turn{animation:unfold-turn .75s 0.8s both}
+.unfold-turn-s{opacity:0;animation:unfold-dim .75s 0.8s both}
+.unfold-turn-v{animation:unfold-in .01s 0.8s both}
+@keyframes unfold-turn{0%{transform:translate(285.01px,97.5px) rotate(-25.39deg) scaleY(-1) rotate(25.39deg) translate(-285.01px,-97.5px);animation-timing-function:cubic-bezier(.5,0,.3,1)}72%{transform:translate(285.01px,97.5px) rotate(-25.39deg) scaleY(1) rotate(25.39deg) translate(-285.01px,-97.5px)}86%{transform:translate(285.01px,97.5px) rotate(-25.39deg) scaleY(0.93) rotate(25.39deg) translate(-285.01px,-97.5px)}100%{transform:translate(285.01px,97.5px) rotate(-25.39deg) scaleY(1) rotate(25.39deg) translate(-285.01px,-97.5px)}}
+.unfold-roof{animation:unfold-roof .75s 1.2s both}
+.unfold-roof-s{opacity:0;animation:unfold-dim .75s 1.2s both}
+.unfold-roof-v{animation:unfold-in .01s 1.2s both}
+@keyframes unfold-roof{0%{transform:translate(177.51px,0px) rotate(90deg) scaleY(-1) rotate(-90deg) translate(-177.51px,0px);animation-timing-function:cubic-bezier(.5,0,.3,1)}72%{transform:translate(177.51px,0px) rotate(90deg) scaleY(1) rotate(-90deg) translate(-177.51px,0px)}86%{transform:translate(177.51px,0px) rotate(90deg) scaleY(0.93) rotate(-90deg) translate(-177.51px,0px)}100%{transform:translate(177.51px,0px) rotate(90deg) scaleY(1) rotate(-90deg) translate(-177.51px,0px)}}
+.unfold-side{animation:unfold-side .75s 1.6s both}
+.unfold-side-s{opacity:0;animation:unfold-dim .75s 1.6s both}
+.unfold-side-v{animation:unfold-in .01s 1.6s both}
+@keyframes unfold-side{0%{transform:translate(0.01px,76.25px) rotate(36.22deg) scaleY(-1) rotate(-36.22deg) translate(-0.01px,-76.25px);animation-timing-function:cubic-bezier(.5,0,.3,1)}72%{transform:translate(0.01px,76.25px) rotate(36.22deg) scaleY(1) rotate(-36.22deg) translate(-0.01px,-76.25px)}86%{transform:translate(0.01px,76.25px) rotate(36.22deg) scaleY(0.93) rotate(-36.22deg) translate(-0.01px,-76.25px)}100%{transform:translate(0.01px,76.25px) rotate(36.22deg) scaleY(1) rotate(-36.22deg) translate(-0.01px,-76.25px)}}
+.unfold-hull{animation:unfold-hull .75s 2s both}
+.unfold-hull-s{opacity:0;animation:unfold-dim .75s 2s both}
+.unfold-hull-v{animation:unfold-in .01s 2s both}
+@keyframes unfold-hull{0%{transform:translate(0.01px,282.5px) rotate(-9.59deg) scaleY(-1) rotate(9.59deg) translate(-0.01px,-282.5px);animation-timing-function:cubic-bezier(.5,0,.3,1)}72%{transform:translate(0.01px,282.5px) rotate(-9.59deg) scaleY(1) rotate(9.59deg) translate(-0.01px,-282.5px)}86%{transform:translate(0.01px,282.5px) rotate(-9.59deg) scaleY(0.93) rotate(9.59deg) translate(-0.01px,-282.5px)}100%{transform:translate(0.01px,282.5px) rotate(-9.59deg) scaleY(1) rotate(9.59deg) translate(-0.01px,-282.5px)}}
+.unfold-bar{animation:unfold-bar .75s 1s both}
+.unfold-bar-s{opacity:0;animation:unfold-dim .75s 1s both}
+.unfold-bar-v{animation:unfold-in .01s 1s both}
+@keyframes unfold-bar{0%{transform:translate(177.51px,248.75px) rotate(90deg) scaleY(-1) rotate(-90deg) translate(-177.51px,-248.75px);animation-timing-function:cubic-bezier(.5,0,.3,1)}72%{transform:translate(177.51px,248.75px) rotate(90deg) scaleY(1) rotate(-90deg) translate(-177.51px,-248.75px)}86%{transform:translate(177.51px,248.75px) rotate(90deg) scaleY(0.93) rotate(-90deg) translate(-177.51px,-248.75px)}100%{transform:translate(177.51px,248.75px) rotate(90deg) scaleY(1) rotate(-90deg) translate(-177.51px,-248.75px)}}
+.unfold-stem{transform-origin:152px 467px;animation:unfold-grow .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes unfold-grow{from{transform:scaleY(0)}to{transform:none}}
+@keyframes unfold-in{from{opacity:0}to{opacity:1}}
+@keyframes unfold-dim{0%{opacity:.45}36%{opacity:.75}72%{opacity:0}86%{opacity:.12}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.unfold-svg *{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="unfold-a" x1="299.138" y1="44.375" x2="42.138" y2="348.375" gradientUnits="userSpaceOnUse"><stop stop-color="#34A7AC"/><stop offset="1" stop-color="#137395"/></linearGradient>
+<linearGradient id="unfold-b" x1="200.639" y1="43.75" x2="312.639" y2="85.75" gradientUnits="userSpaceOnUse"><stop stop-color="#137395" stop-opacity="0"/><stop offset="1" stop-color="#06242F"/></linearGradient>
+</defs>
+<g class="unfold-parts"><path class="unfold-stem" d="M126.26 366.25V166.25L177.51 202.5V311.25L177.26 466.88C159.37 455.26 142.28 443.42 126.26 431.57Z" fill="url(#unfold-a)" stroke="url(#unfold-a)" stroke-width=".8"/><g class="unfold-bar"><g class="unfold-bar-v"><path d="M177.51 248.75L314.39 195V240.35C314.53 250.23 309.04 255.74 296.89 261.25L177.51 311.25Z" fill="url(#unfold-a)" stroke="url(#unfold-a)" stroke-width=".8"/><path class="unfold-bar-s" d="M177.51 248.75L314.39 195V240.35C314.53 250.23 309.04 255.74 296.89 261.25L177.51 311.25Z" fill="#06242F"/></g></g><g class="unfold-arm"><g class="unfold-arm-v"><path d="M126.26 166.25L285.01 97.5L346.89 68.13V109.38C347.68 125 343.41 135.65 330.01 140.63L177.51 202.5Z" fill="url(#unfold-a)" stroke="url(#unfold-a)" stroke-width=".8"/><path class="unfold-arm-s" d="M126.26 166.25L285.01 97.5L346.89 68.13V109.38C347.68 125 343.41 135.65 330.01 140.63L177.51 202.5Z" fill="#06242F"/><g class="unfold-turn"><g class="unfold-turn-v"><path d="M285.01 97.5L346.89 68.13L177.51 0V54.38Z" fill="url(#unfold-a)" stroke="url(#unfold-a)" stroke-width=".8"/><path d="M283.639 96.875L346.981 67.042L178.764 0.375V54.875L283.639 96.875Z" fill="url(#unfold-b)" fill-opacity=".69" style="mix-blend-mode:multiply"/><path class="unfold-turn-s" d="M285.01 97.5L346.89 68.13L177.51 0V54.38Z" fill="#06242F"/><g class="unfold-roof"><g class="unfold-roof-v"><path d="M177.51 0V54.38L44.39 108.75L0.01 76.25Z" fill="url(#unfold-a)" stroke="url(#unfold-a)" stroke-width=".8"/><path class="unfold-roof-s" d="M177.51 0V54.38L44.39 108.75L0.01 76.25Z" fill="#06242F"/><g class="unfold-side"><g class="unfold-side-v"><path d="M0.01 76.25L44.39 108.75V275L0.01 282.5Z" fill="url(#unfold-a)" stroke="url(#unfold-a)" stroke-width=".8"/><path class="unfold-side-s" d="M0.01 76.25L44.39 108.75V275L0.01 282.5Z" fill="#06242F"/><g class="unfold-hull"><g class="unfold-hull-v"><path d="M44.39 275L0.01 282.5C-0.98 319.21 50.66 375.62 126.26 431.57L126.26 366.25C76.95 337.53 45.99 308.31 44.39 275Z" fill="url(#unfold-a)" stroke="url(#unfold-a)" stroke-width=".8"/><path class="unfold-hull-s" d="M44.39 275L0.01 282.5C-0.98 319.21 50.66 375.62 126.26 431.57L126.26 366.25C76.95 337.53 45.99 308.31 44.39 275Z" fill="#06242F"/></g></g></g></g></g></g></g></g></g></g></g>
+<g class="unfold-mark"><path d="M346.889 68.125V109.375C347.684 124.997 343.406 135.646 330.014 140.625L177.514 202.5V248.75L314.389 195V240.352C314.527 250.234 309.043 255.743 296.889 261.25L177.514 311.25L177.264 466.875C74.8952 400.399 -1.18884 326.983 0.0141602 282.5V76.25L177.514 0L346.889 68.125ZM44.3892 108.75V275C45.9952 308.306 76.9502 337.527 126.264 366.25V166.25L285.014 97.5L177.514 54.375L44.3892 108.75Z" fill="url(#unfold-a)"/><path d="M283.639 96.875L346.981 67.042L178.764 0.375V54.875L283.639 96.875Z" fill="url(#unfold-b)" fill-opacity=".69" style="mix-blend-mode:multiply"/></g>
+</svg>

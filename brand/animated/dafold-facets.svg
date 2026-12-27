@@ -1,0 +1,173 @@
+<svg class="facets-svg" viewBox="-40 -40 427 547" width="427" height="547" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DA FØLD">
+<style>
+.facets-parts{opacity:0;animation:facets-parts 2.55s step-end both}
+.facets-mark{animation:facets-mark .25s linear 2.25s both}
+@keyframes facets-parts{from{opacity:1}to{opacity:0}}
+@keyframes facets-mark{from{opacity:0}to{opacity:1}}
+.facets-f{animation:facets-flip .7s cubic-bezier(.4,0,.2,1) both}.facets-d{opacity:0;animation:facets-dim .7s linear both}
+@keyframes facets-dim{0%{opacity:.75}55%{opacity:.5}100%{opacity:0}}
+@keyframes facets-flip{0%{transform:var(--o) scaleY(-1) var(--c);opacity:0}18%{opacity:1}100%{transform:var(--o) scaleY(1) var(--c);opacity:1}}
+@media (prefers-reduced-motion:reduce){.facets-svg *{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="facets-a" x1="299.138" y1="44.375" x2="42.138" y2="348.375" gradientUnits="userSpaceOnUse"><stop stop-color="#34A7AC"/><stop offset="1" stop-color="#137395"/></linearGradient>
+<linearGradient id="facets-b" x1="200.639" y1="43.75" x2="312.639" y2="85.75" gradientUnits="userSpaceOnUse"><stop stop-color="#137395" stop-opacity="0"/><stop offset="1" stop-color="#06242F"/></linearGradient>
+<clipPath id="facets-t0"><path d="M59.76 22.96L-1.18 47.34L59.76 71.71Z"/></clipPath>
+<clipPath id="facets-t1"><path d="M-0.59 46.63L60.35 71L-0.59 95.38Z"/></clipPath>
+<clipPath id="facets-t2"><path d="M59.76 70.29L-1.18 94.67L59.76 119.05Z"/></clipPath>
+<clipPath id="facets-t3"><path d="M-0.59 93.96L60.35 118.34L-0.59 142.72Z"/></clipPath>
+<clipPath id="facets-t4"><path d="M59.76 117.63L-1.18 142.01L59.76 166.39Z"/></clipPath>
+<clipPath id="facets-t5"><path d="M-0.59 141.3L60.35 165.68L-0.59 190.05Z"/></clipPath>
+<clipPath id="facets-t6"><path d="M59.76 164.97L-1.18 189.34L59.76 213.72Z"/></clipPath>
+<clipPath id="facets-t7"><path d="M-0.59 188.63L60.35 213.01L-0.59 237.39Z"/></clipPath>
+<clipPath id="facets-t8"><path d="M59.76 212.3L-1.18 236.68L59.76 261.06Z"/></clipPath>
+<clipPath id="facets-t9"><path d="M-0.59 235.97L60.35 260.35L-0.59 284.73Z"/></clipPath>
+<clipPath id="facets-t10"><path d="M59.76 259.64L-1.18 284.02L59.76 308.39Z"/></clipPath>
+<clipPath id="facets-t11"><path d="M-0.59 283.31L60.35 307.68L-0.59 332.06Z"/></clipPath>
+<clipPath id="facets-t12"><path d="M59.76 306.97L-1.18 331.35L59.76 355.73Z"/></clipPath>
+<clipPath id="facets-t13"><path d="M-0.59 330.64L60.35 355.02L-0.59 379.4Z"/></clipPath>
+<clipPath id="facets-t14"><path d="M59.76 354.31L-1.18 378.69L59.76 403.07Z"/></clipPath>
+<clipPath id="facets-t15"><path d="M57.99 23.67L118.93 -0.71L118.93 48.05Z"/></clipPath>
+<clipPath id="facets-t16"><path d="M58.58 22.96L58.58 71.71L119.52 47.34Z"/></clipPath>
+<clipPath id="facets-t17"><path d="M57.99 71L118.93 46.63L118.93 95.38Z"/></clipPath>
+<clipPath id="facets-t18"><path d="M58.58 70.29L58.58 119.05L119.52 94.67Z"/></clipPath>
+<clipPath id="facets-t19"><path d="M58.58 306.97L58.58 355.73L119.52 331.35Z"/></clipPath>
+<clipPath id="facets-t20"><path d="M57.99 355.02L118.93 330.64L118.93 379.4Z"/></clipPath>
+<clipPath id="facets-t21"><path d="M58.58 354.31L58.58 403.07L119.52 378.69Z"/></clipPath>
+<clipPath id="facets-t22"><path d="M57.99 402.36L118.93 377.98L118.93 426.73Z"/></clipPath>
+<clipPath id="facets-t23"><path d="M178.1 -24.38L117.16 0L178.1 24.38Z"/></clipPath>
+<clipPath id="facets-t24"><path d="M117.75 -0.71L178.69 23.67L117.75 48.05Z"/></clipPath>
+<clipPath id="facets-t25"><path d="M178.1 22.96L117.16 47.34L178.1 71.71Z"/></clipPath>
+<clipPath id="facets-t26"><path d="M117.75 46.63L178.69 71L117.75 95.38Z"/></clipPath>
+<clipPath id="facets-t27"><path d="M178.1 117.63L117.16 142.01L178.1 166.39Z"/></clipPath>
+<clipPath id="facets-t28"><path d="M117.75 141.3L178.69 165.68L117.75 190.05Z"/></clipPath>
+<clipPath id="facets-t29"><path d="M178.1 164.97L117.16 189.34L178.1 213.72Z"/></clipPath>
+<clipPath id="facets-t30"><path d="M117.75 188.63L178.69 213.01L117.75 237.39Z"/></clipPath>
+<clipPath id="facets-t31"><path d="M178.1 212.3L117.16 236.68L178.1 261.06Z"/></clipPath>
+<clipPath id="facets-t32"><path d="M117.75 235.97L178.69 260.35L117.75 284.73Z"/></clipPath>
+<clipPath id="facets-t33"><path d="M178.1 259.64L117.16 284.02L178.1 308.39Z"/></clipPath>
+<clipPath id="facets-t34"><path d="M117.75 283.31L178.69 307.68L117.75 332.06Z"/></clipPath>
+<clipPath id="facets-t35"><path d="M178.1 306.97L117.16 331.35L178.1 355.73Z"/></clipPath>
+<clipPath id="facets-t36"><path d="M117.75 330.64L178.69 355.02L117.75 379.4Z"/></clipPath>
+<clipPath id="facets-t37"><path d="M178.1 354.31L117.16 378.69L178.1 403.07Z"/></clipPath>
+<clipPath id="facets-t38"><path d="M117.75 377.98L178.69 402.36L117.75 426.73Z"/></clipPath>
+<clipPath id="facets-t39"><path d="M178.1 401.65L117.16 426.02L178.1 450.4Z"/></clipPath>
+<clipPath id="facets-t40"><path d="M117.75 425.31L178.69 449.69L117.75 474.07Z"/></clipPath>
+<clipPath id="facets-t41"><path d="M178.1 448.98L117.16 473.36L178.1 497.74Z"/></clipPath>
+<clipPath id="facets-t42"><path d="M176.92 -24.38L176.92 24.38L237.86 0Z"/></clipPath>
+<clipPath id="facets-t43"><path d="M176.33 23.67L237.27 -0.71L237.27 48.05Z"/></clipPath>
+<clipPath id="facets-t44"><path d="M176.92 22.96L176.92 71.71L237.86 47.34Z"/></clipPath>
+<clipPath id="facets-t45"><path d="M176.33 71L237.27 46.63L237.27 95.38Z"/></clipPath>
+<clipPath id="facets-t46"><path d="M176.33 118.34L237.27 93.96L237.27 142.72Z"/></clipPath>
+<clipPath id="facets-t47"><path d="M176.92 117.63L176.92 166.39L237.86 142.01Z"/></clipPath>
+<clipPath id="facets-t48"><path d="M176.33 165.68L237.27 141.3L237.27 190.05Z"/></clipPath>
+<clipPath id="facets-t49"><path d="M176.92 164.97L176.92 213.72L237.86 189.34Z"/></clipPath>
+<clipPath id="facets-t50"><path d="M176.33 213.01L237.27 188.63L237.27 237.39Z"/></clipPath>
+<clipPath id="facets-t51"><path d="M176.92 212.3L176.92 261.06L237.86 236.68Z"/></clipPath>
+<clipPath id="facets-t52"><path d="M176.33 260.35L237.27 235.97L237.27 284.73Z"/></clipPath>
+<clipPath id="facets-t53"><path d="M176.92 259.64L176.92 308.39L237.86 284.02Z"/></clipPath>
+<clipPath id="facets-t54"><path d="M176.33 307.68L237.27 283.31L237.27 332.06Z"/></clipPath>
+<clipPath id="facets-t55"><path d="M176.92 306.97L176.92 355.73L237.86 331.35Z"/></clipPath>
+<clipPath id="facets-t56"><path d="M236.09 -0.71L297.03 23.67L236.09 48.05Z"/></clipPath>
+<clipPath id="facets-t57"><path d="M296.44 22.96L235.5 47.34L296.44 71.71Z"/></clipPath>
+<clipPath id="facets-t58"><path d="M236.09 46.63L297.03 71L236.09 95.38Z"/></clipPath>
+<clipPath id="facets-t59"><path d="M296.44 70.29L235.5 94.67L296.44 119.05Z"/></clipPath>
+<clipPath id="facets-t60"><path d="M236.09 93.96L297.03 118.34L236.09 142.72Z"/></clipPath>
+<clipPath id="facets-t61"><path d="M296.44 117.63L235.5 142.01L296.44 166.39Z"/></clipPath>
+<clipPath id="facets-t62"><path d="M236.09 141.3L297.03 165.68L236.09 190.05Z"/></clipPath>
+<clipPath id="facets-t63"><path d="M296.44 164.97L235.5 189.34L296.44 213.72Z"/></clipPath>
+<clipPath id="facets-t64"><path d="M236.09 188.63L297.03 213.01L236.09 237.39Z"/></clipPath>
+<clipPath id="facets-t65"><path d="M296.44 212.3L235.5 236.68L296.44 261.06Z"/></clipPath>
+<clipPath id="facets-t66"><path d="M236.09 235.97L297.03 260.35L236.09 284.73Z"/></clipPath>
+<clipPath id="facets-t67"><path d="M296.44 259.64L235.5 284.02L296.44 308.39Z"/></clipPath>
+<clipPath id="facets-t68"><path d="M236.09 283.31L297.03 307.68L236.09 332.06Z"/></clipPath>
+<clipPath id="facets-t69"><path d="M295.26 22.96L295.26 71.71L356.2 47.34Z"/></clipPath>
+<clipPath id="facets-t70"><path d="M294.67 71L355.61 46.63L355.61 95.38Z"/></clipPath>
+<clipPath id="facets-t71"><path d="M295.26 70.29L295.26 119.05L356.2 94.67Z"/></clipPath>
+<clipPath id="facets-t72"><path d="M294.67 118.34L355.61 93.96L355.61 142.72Z"/></clipPath>
+<clipPath id="facets-t73"><path d="M295.26 117.63L295.26 166.39L356.2 142.01Z"/></clipPath>
+<clipPath id="facets-t74"><path d="M295.26 164.97L295.26 213.72L356.2 189.34Z"/></clipPath>
+<clipPath id="facets-t75"><path d="M294.67 213.01L355.61 188.63L355.61 237.39Z"/></clipPath>
+<clipPath id="facets-t76"><path d="M295.26 212.3L295.26 261.06L356.2 236.68Z"/></clipPath>
+<g id="facets-m"><path d="M346.889 68.125V109.375C347.684 124.997 343.406 135.646 330.014 140.625L177.514 202.5V248.75L314.389 195V240.352C314.527 250.234 309.043 255.743 296.889 261.25L177.514 311.25L177.264 466.875C74.8952 400.399 -1.18884 326.983 0.0141602 282.5V76.25L177.514 0L346.889 68.125ZM44.3892 108.75V275C45.9952 308.306 76.9502 337.527 126.264 366.25V166.25L285.014 97.5L177.514 54.375L44.3892 108.75Z" fill="url(#facets-a)"/><path d="M283.639 96.875L346.981 67.042L178.764 0.375V54.875L283.639 96.875Z" fill="url(#facets-b)" fill-opacity=".69" style="mix-blend-mode:multiply"/></g><path id="facets-i" d="M346.889 68.125V109.375C347.684 124.997 343.406 135.646 330.014 140.625L177.514 202.5V248.75L314.389 195V240.352C314.527 250.234 309.043 255.743 296.889 261.25L177.514 311.25L177.264 466.875C74.8952 400.399 -1.18884 326.983 0.0141602 282.5V76.25L177.514 0L346.889 68.125ZM44.3892 108.75V275C45.9952 308.306 76.9502 337.527 126.264 366.25V166.25L285.014 97.5L177.514 54.375L44.3892 108.75Z" fill="#06242F"/>
+</defs>
+<g class="facets-parts"><g class="facets-f" style="--o:translate(59.17px,23.67px) rotate(90deg);--c:rotate(-90deg) translate(-59.17px,-23.67px);animation-delay:1s"><g clip-path="url(#facets-t0)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,71px) rotate(158.2deg);--c:rotate(-158.2deg) translate(-59.17px,-71px);animation-delay:1.06s"><g clip-path="url(#facets-t1)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.06s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,71px) rotate(90deg);--c:rotate(-90deg) translate(-59.17px,-71px);animation-delay:0.99s"><g clip-path="url(#facets-t2)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.99s"/></g></g>
+<g class="facets-f" style="--o:translate(0px,94.67px) rotate(21.8deg);--c:rotate(-21.8deg) translate(0px,-94.67px);animation-delay:1.07s"><g clip-path="url(#facets-t3)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.07s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,118.34px) rotate(90deg);--c:rotate(-90deg) translate(-59.17px,-118.34px);animation-delay:1.01s"><g clip-path="url(#facets-t4)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.01s"/></g></g>
+<g class="facets-f" style="--o:translate(0px,142.01px) rotate(21.8deg);--c:rotate(-21.8deg) translate(0px,-142.01px);animation-delay:1.1s"><g clip-path="url(#facets-t5)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.1s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,165.68px) rotate(90deg);--c:rotate(-90deg) translate(-59.17px,-165.68px);animation-delay:1.06s"><g clip-path="url(#facets-t6)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.06s"/></g></g>
+<g class="facets-f" style="--o:translate(0px,189.34px) rotate(21.8deg);--c:rotate(-21.8deg) translate(0px,-189.34px);animation-delay:1.16s"><g clip-path="url(#facets-t7)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.16s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,213.01px) rotate(90deg);--c:rotate(-90deg) translate(-59.17px,-213.01px);animation-delay:1.13s"><g clip-path="url(#facets-t8)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.13s"/></g></g>
+<g class="facets-f" style="--o:translate(0px,236.68px) rotate(21.8deg);--c:rotate(-21.8deg) translate(0px,-236.68px);animation-delay:1.24s"><g clip-path="url(#facets-t9)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.24s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,260.35px) rotate(90deg);--c:rotate(-90deg) translate(-59.17px,-260.35px);animation-delay:1.22s"><g clip-path="url(#facets-t10)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.22s"/></g></g>
+<g class="facets-f" style="--o:translate(0px,284.02px) rotate(21.8deg);--c:rotate(-21.8deg) translate(0px,-284.02px);animation-delay:1.33s"><g clip-path="url(#facets-t11)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.33s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,307.68px) rotate(90deg);--c:rotate(-90deg) translate(-59.17px,-307.68px);animation-delay:1.33s"><g clip-path="url(#facets-t12)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.33s"/></g></g>
+<g class="facets-f" style="--o:translate(0px,331.35px) rotate(21.8deg);--c:rotate(-21.8deg) translate(0px,-331.35px);animation-delay:1.44s"><g clip-path="url(#facets-t13)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.44s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,355.02px) rotate(90deg);--c:rotate(-90deg) translate(-59.17px,-355.02px);animation-delay:1.45s"><g clip-path="url(#facets-t14)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.45s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,0px) rotate(90deg);--c:rotate(-90deg) translate(-118.34px,0px);animation-delay:0.8s"><g clip-path="url(#facets-t15)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.8s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,71px) rotate(-21.8deg);--c:rotate(21.8deg) translate(-59.17px,-71px);animation-delay:0.86s"><g clip-path="url(#facets-t16)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.86s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,47.34px) rotate(90deg);--c:rotate(-90deg) translate(-118.34px,-47.34px);animation-delay:0.78s"><g clip-path="url(#facets-t17)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.78s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,71px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-59.17px,-71px);animation-delay:0.85s"><g clip-path="url(#facets-t18)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.85s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,307.68px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-59.17px,-307.68px);animation-delay:1.23s"><g clip-path="url(#facets-t19)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.23s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,331.35px) rotate(90deg);--c:rotate(-90deg) translate(-118.34px,-331.35px);animation-delay:1.25s"><g clip-path="url(#facets-t20)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.25s"/></g></g>
+<g class="facets-f" style="--o:translate(59.17px,355.02px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-59.17px,-355.02px);animation-delay:1.36s"><g clip-path="url(#facets-t21)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.36s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,378.69px) rotate(90deg);--c:rotate(-90deg) translate(-118.34px,-378.69px);animation-delay:1.38s"><g clip-path="url(#facets-t22)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.38s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,-23.67px) rotate(90deg);--c:rotate(-90deg) translate(-177.51px,23.67px);animation-delay:0.64s"><g clip-path="url(#facets-t23)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.64s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,23.67px) rotate(158.2deg);--c:rotate(-158.2deg) translate(-177.51px,-23.67px);animation-delay:0.67s"><g clip-path="url(#facets-t24)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.67s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,23.67px) rotate(90deg);--c:rotate(-90deg) translate(-177.51px,-23.67px);animation-delay:0.58s"><g clip-path="url(#facets-t25)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.58s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,71px) rotate(158.2deg);--c:rotate(-158.2deg) translate(-177.51px,-71px);animation-delay:0.64s"><g clip-path="url(#facets-t26)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.64s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,118.34px) rotate(90deg);--c:rotate(-90deg) translate(-177.51px,-118.34px);animation-delay:0.6s"><g clip-path="url(#facets-t27)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.6s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,142.01px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-118.34px,-142.01px);animation-delay:0.7s"><g clip-path="url(#facets-t28)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.7s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,165.68px) rotate(90deg);--c:rotate(-90deg) translate(-177.51px,-165.68px);animation-delay:0.68s"><g clip-path="url(#facets-t29)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.68s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,189.34px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-118.34px,-189.34px);animation-delay:0.79s"><g clip-path="url(#facets-t30)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.79s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,213.01px) rotate(90deg);--c:rotate(-90deg) translate(-177.51px,-213.01px);animation-delay:0.79s"><g clip-path="url(#facets-t31)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.79s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,236.68px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-118.34px,-236.68px);animation-delay:0.9s"><g clip-path="url(#facets-t32)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.9s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,260.35px) rotate(90deg);--c:rotate(-90deg) translate(-177.51px,-260.35px);animation-delay:0.92s"><g clip-path="url(#facets-t33)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.92s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,284.02px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-118.34px,-284.02px);animation-delay:1.03s"><g clip-path="url(#facets-t34)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.03s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,307.68px) rotate(90deg);--c:rotate(-90deg) translate(-177.51px,-307.68px);animation-delay:1.05s"><g clip-path="url(#facets-t35)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.05s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,331.35px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-118.34px,-331.35px);animation-delay:1.16s"><g clip-path="url(#facets-t36)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.16s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,355.02px) rotate(90deg);--c:rotate(-90deg) translate(-177.51px,-355.02px);animation-delay:1.2s"><g clip-path="url(#facets-t37)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.2s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,378.69px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-118.34px,-378.69px);animation-delay:1.31s"><g clip-path="url(#facets-t38)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.31s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,402.36px) rotate(90deg);--c:rotate(-90deg) translate(-177.51px,-402.36px);animation-delay:1.35s"><g clip-path="url(#facets-t39)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.35s"/></g></g>
+<g class="facets-f" style="--o:translate(118.34px,426.02px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-118.34px,-426.02px);animation-delay:1.46s"><g clip-path="url(#facets-t40)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.46s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,449.69px) rotate(158.2deg);--c:rotate(-158.2deg) translate(-177.51px,-449.69px);animation-delay:1.51s"><g clip-path="url(#facets-t41)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:1.51s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,23.67px) rotate(-21.8deg);--c:rotate(21.8deg) translate(-177.51px,-23.67px);animation-delay:0.52s"><g clip-path="url(#facets-t42)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.52s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,0px) rotate(90deg);--c:rotate(-90deg) translate(-236.68px,0px);animation-delay:0.41s"><g clip-path="url(#facets-t43)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.41s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,71px) rotate(-21.8deg);--c:rotate(21.8deg) translate(-177.51px,-71px);animation-delay:0.44s"><g clip-path="url(#facets-t44)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.44s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,47.34px) rotate(90deg);--c:rotate(-90deg) translate(-236.68px,-47.34px);animation-delay:0.36s"><g clip-path="url(#facets-t45)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.36s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,94.67px) rotate(90deg);--c:rotate(-90deg) translate(-236.68px,-94.67px);animation-delay:0.38s"><g clip-path="url(#facets-t46)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.38s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,118.34px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-177.51px,-118.34px);animation-delay:0.48s"><g clip-path="url(#facets-t47)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.48s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,142.01px) rotate(90deg);--c:rotate(-90deg) translate(-236.68px,-142.01px);animation-delay:0.46s"><g clip-path="url(#facets-t48)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.46s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,165.68px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-177.51px,-165.68px);animation-delay:0.57s"><g clip-path="url(#facets-t49)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.57s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,189.34px) rotate(90deg);--c:rotate(-90deg) translate(-236.68px,-189.34px);animation-delay:0.59s"><g clip-path="url(#facets-t50)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.59s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,213.01px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-177.51px,-213.01px);animation-delay:0.7s"><g clip-path="url(#facets-t51)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.7s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,236.68px) rotate(90deg);--c:rotate(-90deg) translate(-236.68px,-236.68px);animation-delay:0.73s"><g clip-path="url(#facets-t52)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.73s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,260.35px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-177.51px,-260.35px);animation-delay:0.84s"><g clip-path="url(#facets-t53)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.84s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,284.02px) rotate(90deg);--c:rotate(-90deg) translate(-236.68px,-284.02px);animation-delay:0.88s"><g clip-path="url(#facets-t54)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.88s"/></g></g>
+<g class="facets-f" style="--o:translate(177.51px,307.68px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-177.51px,-307.68px);animation-delay:0.99s"><g clip-path="url(#facets-t55)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.99s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,23.67px) rotate(158.2deg);--c:rotate(-158.2deg) translate(-295.85px,-23.67px);animation-delay:0.3s"><g clip-path="url(#facets-t56)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.3s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,23.67px) rotate(90deg);--c:rotate(-90deg) translate(-295.85px,-23.67px);animation-delay:0.19s"><g clip-path="url(#facets-t57)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.19s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,71px) rotate(158.2deg);--c:rotate(-158.2deg) translate(-295.85px,-71px);animation-delay:0.22s"><g clip-path="url(#facets-t58)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.22s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,71px) rotate(90deg);--c:rotate(-90deg) translate(-295.85px,-71px);animation-delay:0.15s"><g clip-path="url(#facets-t59)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.15s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,94.67px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-236.68px,-94.67px);animation-delay:0.25s"><g clip-path="url(#facets-t60)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.25s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,118.34px) rotate(90deg);--c:rotate(-90deg) translate(-295.85px,-118.34px);animation-delay:0.26s"><g clip-path="url(#facets-t61)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.26s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,142.01px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-236.68px,-142.01px);animation-delay:0.37s"><g clip-path="url(#facets-t62)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.37s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,165.68px) rotate(158.2deg);--c:rotate(-158.2deg) translate(-295.85px,-165.68px);animation-delay:0.41s"><g clip-path="url(#facets-t63)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.41s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,189.34px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-236.68px,-189.34px);animation-delay:0.51s"><g clip-path="url(#facets-t64)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.51s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,213.01px) rotate(158.2deg);--c:rotate(-158.2deg) translate(-295.85px,-213.01px);animation-delay:0.57s"><g clip-path="url(#facets-t65)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.57s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,236.68px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-236.68px,-236.68px);animation-delay:0.67s"><g clip-path="url(#facets-t66)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.67s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,260.35px) rotate(158.2deg);--c:rotate(-158.2deg) translate(-295.85px,-260.35px);animation-delay:0.74s"><g clip-path="url(#facets-t67)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.74s"/></g></g>
+<g class="facets-f" style="--o:translate(236.68px,284.02px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-236.68px,-284.02px);animation-delay:0.83s"><g clip-path="url(#facets-t68)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.83s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,71px) rotate(-21.8deg);--c:rotate(21.8deg) translate(-295.85px,-71px);animation-delay:0.12s"><g clip-path="url(#facets-t69)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.12s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,71px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-295.85px,-71px);animation-delay:0.08s"><g clip-path="url(#facets-t70)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.08s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,71px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-295.85px,-71px);animation-delay:0.05s"><g clip-path="url(#facets-t71)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.05s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,118.34px) rotate(-21.8deg);--c:rotate(21.8deg) translate(-295.85px,-118.34px);animation-delay:0.15s"><g clip-path="url(#facets-t72)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.15s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,118.34px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-295.85px,-118.34px);animation-delay:0.21s"><g clip-path="url(#facets-t73)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.21s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,165.68px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-295.85px,-165.68px);animation-delay:0.38s"><g clip-path="url(#facets-t74)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.38s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,213.01px) rotate(-21.8deg);--c:rotate(21.8deg) translate(-295.85px,-213.01px);animation-delay:0.47s"><g clip-path="url(#facets-t75)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.47s"/></g></g>
+<g class="facets-f" style="--o:translate(295.85px,213.01px) rotate(21.8deg);--c:rotate(-21.8deg) translate(-295.85px,-213.01px);animation-delay:0.55s"><g clip-path="url(#facets-t76)"><use href="#facets-m"/><use href="#facets-i" class="facets-d" style="animation-delay:0.55s"/></g></g>
+</g>
+<g class="facets-mark"><path d="M346.889 68.125V109.375C347.684 124.997 343.406 135.646 330.014 140.625L177.514 202.5V248.75L314.389 195V240.352C314.527 250.234 309.043 255.743 296.889 261.25L177.514 311.25L177.264 466.875C74.8952 400.399 -1.18884 326.983 0.0141602 282.5V76.25L177.514 0L346.889 68.125ZM44.3892 108.75V275C45.9952 308.306 76.9502 337.527 126.264 366.25V166.25L285.014 97.5L177.514 54.375L44.3892 108.75Z" fill="url(#facets-a)"/><path d="M283.639 96.875L346.981 67.042L178.764 0.375V54.875L283.639 96.875Z" fill="url(#facets-b)" fill-opacity=".69" style="mix-blend-mode:multiply"/></g>
+</svg>

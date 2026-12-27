@@ -1,0 +1,23 @@
+<svg class="pour-svg" viewBox="-40 -40 427 547" width="427" height="547" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DA FØLD">
+<style>
+.pour-track{opacity:0;animation:pour-track 3.2s linear both}
+.pour-rise{transform:translateY(-60px);animation:pour-rise 2.9s cubic-bezier(.4,.05,.35,1) both}
+.pour-rise.pour-back{animation-duration:2.65s}
+.pour-w{animation:pour-w 1.5s linear infinite}.pour-back .pour-w{animation-duration:2.1s;animation-direction:reverse}
+.pour-wash{opacity:0;animation:pour-wash 3.2s linear both}
+@keyframes pour-track{0%,80%{opacity:.14}100%{opacity:0}}
+@keyframes pour-wash{0%,90%{opacity:.5}100%{opacity:0}}
+@keyframes pour-rise{from{transform:translateY(490px)}to{transform:translateY(-60px)}}
+@keyframes pour-w{to{transform:translateX(210px)}}
+@media (prefers-reduced-motion:reduce){.pour-svg *{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="pour-a" x1="299.138" y1="44.375" x2="42.138" y2="348.375" gradientUnits="userSpaceOnUse"><stop stop-color="#34A7AC"/><stop offset="1" stop-color="#137395"/></linearGradient>
+<linearGradient id="pour-b" x1="200.639" y1="43.75" x2="312.639" y2="85.75" gradientUnits="userSpaceOnUse"><stop stop-color="#137395" stop-opacity="0"/><stop offset="1" stop-color="#06242F"/></linearGradient>
+<clipPath id="pour-all"><path d="M346.889 68.125V109.375C347.684 124.997 343.406 135.646 330.014 140.625L177.514 202.5V248.75L314.389 195V240.352C314.527 250.234 309.043 255.743 296.889 261.25L177.514 311.25L177.264 466.875C74.8952 400.399 -1.18884 326.983 0.0141602 282.5V76.25L177.514 0L346.889 68.125ZM44.3892 108.75V275C45.9952 308.306 76.9502 337.527 126.264 366.25V166.25L285.014 97.5L177.514 54.375L44.3892 108.75Z"/></clipPath>
+<mask id="pour-m" maskUnits="userSpaceOnUse" x="-40" y="-40" width="427" height="547"><g class="pour-rise"><path class="pour-w" d="M-420 0q52.5 -34 105 0t105 0q52.5 -34 105 0t105 0q52.5 -34 105 0t105 0q52.5 -34 105 0t105 0q52.5 -34 105 0t105 0q52.5 -34 105 0t105 0V620H-420Z" fill="#fff"/></g></mask>
+</defs>
+<path class="pour-track" d="M346.889 68.125V109.375C347.684 124.997 343.406 135.646 330.014 140.625L177.514 202.5V248.75L314.389 195V240.352C314.527 250.234 309.043 255.743 296.889 261.25L177.514 311.25L177.264 466.875C74.8952 400.399 -1.18884 326.983 0.0141602 282.5V76.25L177.514 0L346.889 68.125ZM44.3892 108.75V275C45.9952 308.306 76.9502 337.527 126.264 366.25V166.25L285.014 97.5L177.514 54.375L44.3892 108.75Z" fill="#137395"/>
+<g clip-path="url(#pour-all)"><g class="pour-wash"><g class="pour-rise pour-back"><path class="pour-w" d="M-420 0q52.5 -44 105 0t105 0q52.5 -44 105 0t105 0q52.5 -44 105 0t105 0q52.5 -44 105 0t105 0q52.5 -44 105 0t105 0q52.5 -44 105 0t105 0V620H-420Z" fill="#34A7AC"/></g></g></g>
+<g mask="url(#pour-m)"><g class=""><path d="M346.889 68.125V109.375C347.684 124.997 343.406 135.646 330.014 140.625L177.514 202.5V248.75L314.389 195V240.352C314.527 250.234 309.043 255.743 296.889 261.25L177.514 311.25L177.264 466.875C74.8952 400.399 -1.18884 326.983 0.0141602 282.5V76.25L177.514 0L346.889 68.125ZM44.3892 108.75V275C45.9952 308.306 76.9502 337.527 126.264 366.25V166.25L285.014 97.5L177.514 54.375L44.3892 108.75Z" fill="url(#pour-a)"/><path d="M283.639 96.875L346.981 67.042L178.764 0.375V54.875L283.639 96.875Z" fill="url(#pour-b)" fill-opacity=".69" style="mix-blend-mode:multiply"/></g></g>
+</svg>
