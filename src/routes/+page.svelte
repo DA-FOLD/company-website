@@ -3,7 +3,8 @@
 	import LogoMark from '#lib/LogoMark.svelte';
 	import Arrow from '#lib/Arrow.svelte';
 	import DraftMark from '#lib/DraftMark.svelte';
-	import OfferDrawing from '#lib/OfferDrawing.svelte';
+	import JoinDrawing from '#lib/JoinDrawing.svelte';
+	import StuckDrawing from '#lib/StuckDrawing.svelte';
 	import FoldMark from '#lib/FoldMark.svelte';
 	import { createUntangle } from '#lib/untangle.js';
 	import { clamp } from '#lib/logo.js';
@@ -266,7 +267,7 @@
 			<h2 id="what-title" class="wide-title">Two ways we help.</h2>
 			<div class="offers">
 				<div class="offer">
-					<OfferDrawing kind="join" />
+					<JoinDrawing />
 					<h3>Custom software engineering</h3>
 					<p>
 						We design and build software around how your business actually runs: internal tools,
@@ -275,7 +276,7 @@
 					</p>
 				</div>
 				<div class="offer">
-					<OfferDrawing kind="stuck" />
+					<StuckDrawing />
 					<h3>Consulting</h3>
 					<p>
 						Not sure you need new software? Start here. We trace where time and information get lost,
@@ -743,7 +744,7 @@
 		padding: 0 0 0 clamp(24px, 5vw, 80px);
 		border-left: 1px solid var(--crease);
 	}
-	.offer :global(svg) {
+	.offer > :global(:first-child) {
 		margin-bottom: var(--space-lg);
 	}
 	.offers h3 {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import LogoMark from './LogoMark.svelte';
 
-	/** The mark folding into a box and opening again, for as long as it is on screen. Pressing it holds it still. */
+	/** A little cube unfolds the mark and folds it up again, for as long as it is on screen. Pressing it holds it still. */
 	let box: HTMLElement;
 	let canvas: HTMLCanvasElement;
 	let held = $state(false);
@@ -23,8 +23,8 @@
 	$effect(() => {
 		if (!near) return;
 		let gone = false, made: typeof fold = null;
-		import('./fold').then(({ createFold }) => {
-			if (!gone) fold = made = createFold({ canvas, flat: box.querySelector('svg')! });
+		import('./roll').then(({ createRoll }) => {
+			if (!gone) fold = made = createRoll({ canvas, flat: box.querySelector('svg')! });
 		});
 		return () => {
 			gone = true;
@@ -73,8 +73,8 @@
 	}
 	canvas {
 		position: absolute;
-		inset: 0;
-		width: 100%;
+		inset: 0 -40px; /* room for the cube beside the mark */
+		width: calc(100% + 80px);
 		height: 100%;
 		pointer-events: none;
 	}
