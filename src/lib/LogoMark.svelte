@@ -19,7 +19,7 @@
 	<path
 		fill-rule="evenodd"
 		clip-rule="evenodd"
-		d="M283.639 96.875L346.981 67.042L178.764 0.375V54.875L283.639 96.875Z"
+		d="M285.014 97.5L346.889 68.125L177.514 0V54.375L285.014 97.5Z"
 		fill="url(#{id}-b)"
 		fill-opacity="0.69"
 		style="mix-blend-mode:multiply"
