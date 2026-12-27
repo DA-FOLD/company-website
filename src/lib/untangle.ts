@@ -3,7 +3,8 @@ import { BODY, clamp, ease, lerp, mix, type Pt } from './logo';
 
 /**
  * Seven threads flow in, climb through the stem of a brain and draw it. The brain gets scrambled,
- * the threads go everywhere, and then they pull straight into the mark and the real SVG in `spot` takes over.
+ * the threads go everywhere, and then they pull straight into the mark. The lines that led in follow them inside
+ * and the real SVG in `spot` takes over. toggle() switches between that solid mark and the drawn one.
  * On wide screens they come from the left, under the words. On phones they fall down the right margin.
  */
 type Options = { host: HTMLElement; canvas: HTMLCanvasElement; spot: HTMLElement; copy: HTMLElement };
@@ -14,6 +15,8 @@ type Thread = {
 	behind: [Pt, Pt];
 	brain: Pt[];
 	to: Pt[];
+	/** What is left of the hull where a thread stops short of the stem. */
+	rest: Pt[];
 	sharp: Set<number>;
 	/** The short bar of the F, which starts out as the cerebellum. */
 	lobe: Pt[];
@@ -29,12 +32,12 @@ const DRAW = 0.65; // the lines reach the brain
 const DRAWN = 1.75;
 const SCRAMBLE = 2;
 const PULL = 2.75;
-const CLOSE = 4.1; // straight, and starting to thicken
-const SOLID = 4.35;
-const END = 4.75;
+const SETTLE = 3.85; // straight: from here on `lines` decides how the mark looks
+const TURN = 1.1; // from lines to solid, or back
 
 const HULL_IN: [Pt, Pt, Pt, Pt] = [[44.389, 275], [45.995, 308.306], [76.95, 337.527], [126.264, 366.25]];
 const HULL_OUT: [Pt, Pt, Pt, Pt] = [[0.014, 282.5], [-1.189, 326.983], [74.895, 400.399], [177.264, 466.875]];
+const STOP = 121; // the stem begins at 126.264
 const FOLD: Pt = [285.014, 97.5];
 
 const curve = (b: Pt[], n: number): Pt[] =>
@@ -82,10 +85,10 @@ function barEnd(y: number, slope: number): Pt {
 }
 
 /** The ribbon at fraction t between its inner (0) and outer (1) edge, once round. Follows the master's own curves. */
-function ribbon(t: number): Pt[] {
+function ribbon(t: number): { line: Pt[]; rest: Pt[] } {
 	const start = mix(HULL_IN[3], HULL_OUT[3], t);
 	const end = (p: Pt) => mix(FOLD, p, t); // the arm's free end shrinks towards the inner corner of the fold
-	return [
+	const line = [
 		start,
 		mix([126.264, 166.25], [177.514, 202.5], t),
 		end([330.014, 140.625]),
@@ -94,8 +97,14 @@ function ribbon(t: number): Pt[] {
 		mix([177.514, 54.375], [177.514, 0], t),
 		mix([44.389, 108.75], [0.014, 76.25], t),
 		mix(HULL_IN[0], HULL_OUT[0], t),
-		...curve(HULL_IN.map((p, k) => mix(p, HULL_OUT[k], t)), 20)
+		...curve(HULL_IN.map((p, k) => mix(p, HULL_OUT[k], t)), 60)
 	];
+	// The threads keep the curve but stop at the stem, so the lines that lead in run straight through.
+	// Only the inner edge meets its corner; the outer one closes the silhouette later.
+	if (t < 0.05) return { line, rest: [] };
+	const at = line.findIndex((p, i) => i > 15 && p[0] > STOP), a = line[at - 1], b = line[at];
+	const stop = mix(a, b, (STOP - a[0]) / (b[0] - a[0]));
+	return { line: [...line.slice(0, at), stop], rest: [stop, ...line.slice(at)] };
 }
 
 const brains = THREADS.map((row) => {
@@ -124,7 +133,8 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 	let W = 0, H = 0, x0 = 0, y0 = 0, s = 0, gap = 0;
 	let tangle = { x: 0, y: 0, rx: 0, ry: 0 };
 	let threads: Thread[] = [];
-	let start = Infinity, raf = 0;
+	let start = Infinity, raf = 0, last = 0;
+	let lines = calm ? 0 : 1, want = 0; // 1 is the drawn mark with its lines, 0 the solid one
 
 	const rel = (el: HTMLElement) => {
 		const a = host.getBoundingClientRect(), b = el.getBoundingClientRect();
@@ -192,7 +202,8 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 
 			const row = brains[flip ? COUNT - 1 - i : i].map(inBrain);
 			const brain = evenly([end, ...row], row.length + 40);
-			const { line: to, sharp } = cornered(ribbon(t).map(place), brain.length);
+			const edges = ribbon(t);
+			const { line: to, sharp } = cornered(edges.line.map(place), brain.length);
 			const y = lerp(248.75, 311.25, t), slope = lerp(-53.75 / 136.875, -50 / 119.375, t);
 			const lobe = LOBE_TOP.map((p, k) => mix(p, LOBE_LOW[k], i / (COUNT - 1)));
 			threads.push({
@@ -200,6 +211,7 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 				behind: [rim, end],
 				brain,
 				to,
+				rest: edges.rest.map(place),
 				sharp,
 				lobe: evenly([lobe[0], ...curve(lobe, 24)].map(inBrain), 30),
 				bar: evenly([place([177.514, y]), place(barEnd(y, slope))], 30),
@@ -232,43 +244,53 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 		c.stroke();
 	}
 
-	/** The first `f` (0 to 1) of a line. */
-	function part(p: Pt[], f: number): Pt[] {
-		if (f >= 1) return p;
-		const n = f * (p.length - 1), k = Math.floor(n);
-		return [...p.slice(0, k + 1), mix(p[k], p[k + 1], n - k)];
+	/** The stretch of a line between two fractions of it. */
+	function part(p: Pt[], to: number, from = 0): Pt[] {
+		if (to <= from || p.length < 2) return [];
+		const at = (f: number) => {
+			const n = f * (p.length - 1), k = Math.min(p.length - 2, Math.floor(n));
+			return { k, q: mix(p[k], p[k + 1], n - k) };
+		};
+		if (to >= 1 && from <= 0) return p;
+		const a = at(clamp(from)), b = at(clamp(to));
+		return [a.q, ...p.slice(a.k + 1, b.k + 1), b.q];
 	}
 
 	function frame(now: number) {
 		raf = 0;
 		if (!(s > 0)) return;
-		const t = calm ? 99 : (now - start) / 1000;
-		const fat = ease((t - CLOSE) / 0.35), solid = clamp((t - SOLID) / 0.35);
+		// a frame can carry a time from just before play() was called
+		const t = calm ? 99 : start === Infinity ? -1 : Math.max(0, (now - start) / 1000);
+		if (calm) lines = want;
+		else if (t > SETTLE) {
+			const step = Math.min(now - last, now - start - SETTLE * 1000) / 1000 / TURN;
+			lines = want > lines ? Math.min(want, lines + step) : Math.max(want, lines - step);
+		}
+		last = now;
+		const solid = 1 - clamp(lines / 0.25), fat = 1 - ease((lines - 0.12) / 0.38);
+		const gone = 1 - ease((lines - 0.4) / 0.6); // how much of the lines has been drawn into the mark
 		solidMark.style.opacity = String(solid);
 		c.clearRect(0, 0, W, H);
-		if (calm || t < 0) return;
+		if (t < 0 || lines === 0) return;
 		c.lineJoin = 'round';
 		c.strokeStyle = LINE;
 		c.lineWidth = phone.matches ? 1.25 : 1.5;
 
-		// The lines that lead in. They ripple as they arrive, settle, and stay.
+		// The lines that lead in. They ripple as they arrive, and leave by flowing into the mark.
 		const ripple = (phone.matches ? 2.5 : 7) * (1 - ease(t / 1.7));
-		const tuck = 1 - ease((t - 3.55) / 0.4); // where they pass behind the ribbon they fade out
 		threads.forEach((th, i) => {
 			const w = (n: number) => ripple * (1 - ease(n / (TAIL * 0.55))) * Math.sin(n * 0.2 - t * 6);
 			const line = part(
 				ripple ? th.tail.map(([x, y], n): Pt => (phone.matches ? [x + w(n), y] : [x, y + w(n)])) : th.tail,
 				clamp((t - i * 0.02) / DRAW)
 			);
-			trace(line);
-			if (tuck && line.length === TAIL) {
-				c.globalAlpha = tuck;
-				trace(th.behind);
-				c.globalAlpha = 1;
-			}
+			trace(gone ? part(line, 1, gone) : line);
+			if (line.length < TAIL || fat) return;
+			const [rim, end] = th.behind, long = Math.hypot(end[0] - rim[0], end[1] - rim[1]);
+			if (long > 1) trace(part(th.behind, 1, (ease((gone - 0.8) / 0.2) * gap * 0.5) / long)); // clear of the outer edge once that is closed
 		});
 
-		if (solid < 1 && t > DRAW) {
+		if (t > DRAW) {
 			c.save();
 			if (fat > 0) {
 				c.translate(x0, y0);
@@ -295,6 +317,9 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 				});
 				const drawn = (t - DRAW - i * 0.02) / (DRAWN - DRAW - 0.12);
 				if (drawn > 0) trace(part(line, 1 - (1 - clamp(drawn)) ** 1.6), th.sharp, crisp);
+				const close = i === COUNT - 1 ? ease((gone - 0.6) / 0.4) : fat;
+				if (close) trace(part(th.rest, close));
+				if (fat) trace(th.behind);
 
 				const grown = ease((t - 1.15 - i * 0.03) / 0.45);
 				if (!grown) return;
@@ -314,7 +339,7 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 			});
 			c.restore();
 		}
-		if (t < END + 0.1) kick();
+		if (t <= SETTLE || lines !== want) kick();
 	}
 	const kick = () => {
 		raf ||= requestAnimationFrame(frame);
@@ -322,6 +347,14 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 	const play = () => {
 		start = performance.now();
 		kick();
+	};
+	/** Switch between the solid mark and the drawn one. Returns whether it is now drawn. */
+	const toggle = () => {
+		if (start === Infinity) return false;
+		want = 1 - want;
+		last = performance.now();
+		kick();
+		return want === 1;
 	};
 	const ro = new ResizeObserver(() => {
 		build();
@@ -340,7 +373,7 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 	io.observe(spot);
 
 	return {
-		play,
+		toggle,
 		destroy() {
 			cancelAnimationFrame(raf);
 			ro.disconnect();

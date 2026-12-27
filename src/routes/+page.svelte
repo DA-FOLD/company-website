@@ -14,6 +14,7 @@
 	let coverSpot: HTMLElement;
 	let coverCanvas: HTMLCanvasElement;
 	let onInk = $state(true); // the bar takes the colour of the sheet beneath it
+	let drawn = $state(false);
 	let untangle: ReturnType<typeof createUntangle> | undefined;
 
 	$effect(() => {
@@ -210,7 +211,7 @@
 				<a class="text-link on-ink" href="#how-we-work">See how we work</a>
 			</div>
 		</div>
-		<button type="button" class="cover-mark" bind:this={coverSpot} onclick={() => untangle?.play()} aria-label="Play the logo animation again">
+		<button type="button" class="cover-mark" bind:this={coverSpot} onclick={() => (drawn = untangle?.toggle() ?? false)} aria-pressed={drawn} aria-label="Show the logo as lines">
 			<span class="solid"><LogoMark id="cover-mark" /></span>
 		</button>
 	</section>
