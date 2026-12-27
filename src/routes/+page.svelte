@@ -3,6 +3,7 @@
 	import LogoMark from '#lib/LogoMark.svelte';
 	import Arrow from '#lib/Arrow.svelte';
 	import DraftMark from '#lib/DraftMark.svelte';
+	import OfferDrawing from '#lib/OfferDrawing.svelte';
 	import FoldMark from '#lib/FoldMark.svelte';
 	import { createUntangle } from '#lib/untangle.js';
 	import { clamp } from '#lib/logo.js';
@@ -14,6 +15,8 @@
 	let coverCopy: HTMLElement;
 	let coverSpot: HTMLElement;
 	let coverCanvas: HTMLCanvasElement;
+	let cta: HTMLElement;
+	let asked = $state(false); // the cover's button has left the screen
 	let onInk = $state(true); // the bar takes the colour of the sheet beneath it
 	let drawn = $state(false);
 	let untangle: ReturnType<typeof createUntangle> | undefined;
@@ -30,7 +33,7 @@
 		},
 		{
 			title: 'Map',
-			text: 'We trace the process end to end with the people who do it, and write down what we find. You keep the map, whether or not we build anything.'
+			text: 'We trace the process end to end with the people who do it, then show you what to fix first, and why.'
 		},
 		{
 			title: 'Build',
@@ -44,10 +47,10 @@
 
 	/* ---------- how we work: the mark is drafted as the steps go by ---------- */
 	let stepList: HTMLElement;
-	let drafting: HTMLElement;
 	let progress = $state(4); // finished without JavaScript or with reduced motion
-	let reached = $state(4);
+	let reached = $state(5); // past the last step: none is marked as being read
 
+	let who: HTMLElement;
 	let contact: HTMLElement;
 
 	/** Follow `target` with a little inertia whenever the page moves. */
@@ -74,12 +77,9 @@
 
 	function drafted() {
 		const line = innerHeight * 0.62;
-		if (innerWidth <= 960) {
-			const r = drafting.getBoundingClientRect(); // stacked: drawn while it crosses the screen
-			return 4 * clamp((innerHeight * 0.95 - r.top) / (innerHeight * 0.75));
-		}
 		const tops = [...stepList.children].map((li) => li.getBoundingClientRect().top);
-		tops.push(stepList.getBoundingClientRect().bottom);
+		if (innerWidth <= 960) tops[0] -= innerHeight * 0.35; // stacked: ruled before the first step is read
+		tops.push(stepList.getBoundingClientRect().bottom - innerHeight * 0.2); // finished while the drawing is still pinned
 		const i = tops.findLastIndex((y) => y <= line);
 		if (i < 0) return 0;
 		return i >= steps.length ? 4 : i + clamp((line - tops[i]) / (tops[i + 1] - tops[i]));
@@ -89,8 +89,7 @@
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		return follow(drafted, (v) => {
 			progress = v;
-			const line = innerHeight * 0.62; // a step lights up as it reaches the reader, wherever the drawing is
-			reached = [...stepList.children].filter((li) => li.getBoundingClientRect().top <= line).length;
+			reached = Math.min(steps.length, Math.floor(v) + 1);
 		});
 	});
 
@@ -106,7 +105,7 @@
 		},
 		{
 			ask: "What if we don't need software?",
-			answer: 'Then we will say so. You still keep the map of where the work gets stuck, whether or not we build anything.'
+			answer: 'Then we will say so, and tell you what we would do instead.'
 		}
 	];
 
@@ -179,10 +178,46 @@
 	}
 </script>
 
+<svelte:head>
+	<title>DA FØLD | Software engineering & consulting</title>
+	<meta
+		name="description"
+		content="DA FØLD is a software engineering and consulting studio for mid-sized companies. We find where your operations get tangled and build software that puts them straight."
+	/>
+	<meta property="og:title" content="DA FØLD | Software engineering & consulting" />
+	<meta
+		property="og:description"
+		content="Custom software and honest consulting for mid-sized companies."
+	/>
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://dafold.com/" />
+	<meta property="og:image" content="https://dafold.com/share.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="The DA FØLD logo beside the words: Your operations, unfolded." />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="canonical" href="https://dafold.com/" />
+	<!-- "Da Fold" is how people type it -->
+	{@html `<script type="application/ld+json">${JSON.stringify({
+		'@context': 'https://schema.org',
+		'@type': 'Organization',
+		name: 'DA FØLD',
+		alternateName: ['Da Fold', 'Dafold'],
+		url: 'https://dafold.com/',
+		logo: 'https://dafold.com/logo.png',
+		description: 'Custom software engineering and consulting for mid-sized companies.'
+	})}</${'script'}>`}
+</svelte:head>
+
 <svelte:window
 	onscroll={() => {
 		scrolled = window.scrollY > 8;
-		onInk = window.scrollY < cover.offsetHeight - 36 || contact.getBoundingClientRect().top <= 73;
+		asked = cta.getBoundingClientRect().bottom < 72;
+		const w = who.getBoundingClientRect();
+		onInk =
+			window.scrollY < cover.offsetHeight - 36 ||
+			(w.top <= 73 && w.bottom > 73) ||
+			contact.getBoundingClientRect().top <= 73;
 	}}
 />
 
@@ -200,7 +235,7 @@
 			<li><a href="#who">Who we are</a></li>
 		</ul>
 	</nav>
-	<a class="btn btn-small" class:btn-on-ink={onInk} href="#contact">Book a conversation</a>
+	<a class="btn btn-small" class:asked class:btn-on-ink={onInk} href="#contact">Start a conversation</a>
 </header>
 
 <main id="main" class="sheet">
@@ -211,12 +246,12 @@
 			<h1 id="cover-title">Your operations, <em>unfolded.</em></h1>
 			<p class="in-short">Custom software and consulting for mid-sized companies.</p>
 			<p class="lede">
-				Most mid-sized companies run on a tangle of spreadsheets, disconnected systems and steps done by
-				hand. DA FØLD is a software engineering and consulting studio. We find the folds where time and
-				data get lost, and build software that lays the work out flat.
+				DA FØLD is a software engineering and consulting studio for mid-sized companies that have
+				outgrown their spreadsheets. We find where time and data get lost, connect the systems you
+				already pay for, and automate the steps your team repeats by hand.
 			</p>
 			<div class="actions">
-				<a class="btn btn-on-ink" href="#contact">Book a conversation <Arrow /></a>
+				<a class="btn btn-on-ink" href="#contact" bind:this={cta}>Start a conversation <Arrow /></a>
 				<a class="text-link on-ink" href="#how-we-work">See how we work</a>
 			</div>
 		</div>
@@ -231,6 +266,7 @@
 			<h2 id="what-title" class="wide-title">Two ways we help.</h2>
 			<div class="offers">
 				<div class="offer">
+					<OfferDrawing kind="join" />
 					<h3>Custom software engineering</h3>
 					<p>
 						We design and build software around how your business actually runs: internal tools,
@@ -239,6 +275,7 @@
 					</p>
 				</div>
 				<div class="offer">
+					<OfferDrawing kind="stuck" />
 					<h3>Consulting</h3>
 					<p>
 						Not sure you need new software? Start here. We trace where time and information get lost,
@@ -255,11 +292,11 @@
 		<div class="grid">
 			<div class="drafting">
 				<h2 id="how-title">How a project unfolds.</h2>
-				<div class="drawing" bind:this={drafting}><DraftMark {progress} /></div>
+				<div class="drawing"><DraftMark {progress} /></div>
 			</div>
 			<ol class="steps" bind:this={stepList}>
 				{#each steps as step, i (step.title)}
-					<li class:reached={i < reached}>
+					<li class:reached={i < reached} class:now={i === reached - 1}>
 						<span class="step-n" aria-hidden="true">{i + 1}</span>
 						<div>
 							<h3>{step.title}</h3>
@@ -272,17 +309,16 @@
 	</section>
 
 	<!-- Panel 4 -->
-	<section id="who" class="panel fold" aria-labelledby="who-title">
+	<section id="who" bind:this={who} class="panel fold back" aria-labelledby="who-title">
 		<div class="grid">
-			<p class="statement">
-				You work directly with the engineers who write the code. There are no account managers in between.
-			</p>
 			<h2 id="who-title" class="who-title">Small, on purpose.</h2>
 			<div class="who-copy">
+				<p class="statement">
+					You work directly with the engineers who write the code. There are no account managers in between.
+				</p>
 				<p>
-					DA FØLD was founded by software engineers, one of whom holds a BSc in Software Engineering. We
-					are a young studio and take on a small number of projects at a time, so each one
-					has the founders' full attention.
+					DA FØLD is a young studio, founded by software engineers. We take on a small number of projects at
+					a time, so each one has the founders' full attention.
 				</p>
 			</div>
 		</div>
@@ -324,7 +360,7 @@
 						<button type="button" class="text-link on-ink" onclick={reset}>Send another message</button>
 					</div>
 				{:else}
-					<form onsubmit={submit} novalidate>
+					<form method="post" onsubmit={submit} novalidate>
 						<div class="row">
 							<div class="field" class:invalid={show('name')}>
 								<label for="f-name">Your name</label>
@@ -385,7 +421,7 @@
 						{/if}
 
 						<button class="btn btn-on-ink" type="submit" disabled={status === 'sending'}>
-							{status === 'sending' ? 'Sending…' : 'Ask for a conversation'}
+							{status === 'sending' ? 'Sending…' : 'Start a conversation'}
 							{#if status !== 'sending'}<Arrow />{/if}
 						</button>
 					</form>
@@ -403,7 +439,7 @@
 			<li><a href="#what-we-do">What we do</a></li>
 			<li><a href="#how-we-work">How we work</a></li>
 			<li><a href="#who">Who we are</a></li>
-			<li><a href="#contact">Book a conversation</a></li>
+			<li><a href="#contact">Start a conversation</a></li>
 		</ul>
 	</div>
 	<div class="foot-line">
@@ -607,9 +643,7 @@
 		border-top: 0;
 		background: var(--fold-ink);
 		color: var(--paper);
-		height: calc(100svh - 72px);
-		min-height: 600px;
-		max-height: 940px;
+		min-height: clamp(600px, 100svh - 72px, 940px);
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		column-gap: clamp(16px, 2.5vw, 40px);
@@ -637,7 +671,7 @@
 	}
 	h1 em {
 		font-style: italic;
-		color: var(--fold-teal-light);
+		color: var(--fold-pink);
 	}
 	.in-short {
 		display: none;
@@ -709,6 +743,9 @@
 		padding: 0 0 0 clamp(24px, 5vw, 80px);
 		border-left: 1px solid var(--crease);
 	}
+	.offer :global(svg) {
+		margin-bottom: var(--space-lg);
+	}
 	.offers h3 {
 		font-size: clamp(1.75rem, 2.6vw, 2.5rem);
 	}
@@ -746,10 +783,10 @@
 			align-self: start;
 		}
 		.steps li {
-			min-height: 38vh;
+			min-height: 30vh;
 		}
 		.steps li:last-child {
-			min-height: 56vh;
+			min-height: 46vh;
 		}
 	}
 	.steps {
@@ -781,35 +818,50 @@
 	.reached .step-n {
 		color: var(--fold-teal);
 	}
+	/* the step being read */
+	.steps .now .step-n {
+		color: var(--fold-pink-deep);
+	}
 
 	/* ---------- who ---------- */
-	.statement {
-		grid-column: 1 / span 10;
-		font-family: var(--font-display);
-		font-size: clamp(2.125rem, 4.2vw, 3.75rem);
-		line-height: 1.08;
-		letter-spacing: -0.01em;
-		color: var(--fold-ink);
-		max-width: 24ch;
-	}
 	.who-title {
-		grid-column: 1 / span 4;
-		font-size: clamp(1.625rem, 1vw + 1.25rem, 2.125rem);
+		grid-column: 1 / span 6;
+		font-size: clamp(3rem, 6.4vw, 6rem);
+		line-height: 0.98;
+		letter-spacing: -0.02em;
+		max-width: 8ch;
 	}
 	.who-copy {
-		grid-column: 6 / span 7;
+		grid-column: 7 / span 6;
+		align-self: end;
+	}
+	.who-copy p {
+		color: var(--ink-text-muted);
+	}
+	.who-copy .statement {
+		font-family: var(--font-display);
+		font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+		line-height: 1.14;
+		color: var(--paper);
+		margin-bottom: var(--space-lg);
 	}
 
-	/* ---------- questions ---------- */
+	/* ---------- questions: a ledger ---------- */
 	.questions {
 		grid-column: 1 / -1;
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: clamp(24px, 4vw, 64px);
 	}
 	.questions > div {
+		display: grid;
+		grid-template-columns: 5fr 7fr;
+		gap: var(--space-sm) clamp(16px, 2.5vw, 40px);
 		border-top: 1px solid var(--crease);
-		padding-top: var(--space-md);
+		padding: var(--space-lg) 0;
+	}
+	.questions > div:last-child {
+		border-bottom: 1px solid var(--crease);
+	}
+	.questions p {
+		font-size: 1.125rem;
 	}
 
 	/* ---------- back of the sheet ---------- */
@@ -922,6 +974,8 @@
 		color: var(--ink-foot-text);
 		font-size: 0.875rem;
 		border-top: 1px solid var(--ink-foot-line);
+		margin-top: -1px; /* no sliver of paper between the two */
+		position: relative;
 		overflow: clip;
 	}
 	.foot-mark {
@@ -939,7 +993,7 @@
 		color: var(--paper);
 	}
 	.sign-off em {
-		color: var(--fold-teal-light);
+		color: var(--fold-pink);
 		display: block;
 	}
 	.foot ul {
@@ -1015,7 +1069,6 @@
 	/* ---------- responsive ---------- */
 	@media (max-width: 960px) {
 		.panel-title,
-		.statement,
 		.who-title,
 		.steps,
 		.who-copy,
@@ -1030,8 +1083,10 @@
 			row-gap: var(--space-lg);
 		}
 		.offers,
-		.questions {
+		.questions > div {
 			grid-template-columns: 1fr;
+		}
+		.offers {
 			gap: var(--space-lg);
 		}
 		.offer {
@@ -1051,8 +1106,31 @@
 		.cover-mark {
 			height: min(96vw, 440px);
 		}
+		/* the drawing stays under the bar while the steps pass beneath it */
+		.drafting {
+			display: contents;
+		}
+		.drafting h2,
 		.drawing {
-			height: min(100vw, 420px);
+			grid-column: 1 / -1;
+		}
+		.drawing {
+			margin: 0 calc(-1 * clamp(16px, 6vw, 96px));
+			padding: 20px 0;
+			height: clamp(150px, 30svh, 260px);
+			background: var(--paper);
+			border-bottom: 1px solid var(--crease);
+			overflow: clip;
+			z-index: 1;
+		}
+	}
+	@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+		.drawing {
+			position: sticky;
+			top: 72px;
+		}
+		.steps li {
+			min-height: 26svh;
 		}
 	}
 	@media (max-width: 760px) {
@@ -1106,8 +1184,29 @@
 		.bar nav {
 			display: none;
 		}
+		.bar {
+			gap: var(--space-md);
+		}
+		.brand {
+			min-height: 44px;
+		}
+		/* the cover already has this button: the bar takes over once it is gone */
 		.bar .btn-small {
 			margin-left: auto;
+			min-height: 44px;
+			visibility: hidden;
+			opacity: 0;
+			transition:
+				opacity 0.25s ease,
+				visibility 0.25s,
+				background-color 0.25s ease;
+		}
+		.bar .btn-small.asked {
+			visibility: visible;
+			opacity: 1;
+		}
+		.cover .text-link {
+			padding: 9px 0;
 		}
 		.row {
 			grid-template-columns: 1fr;
@@ -1127,7 +1226,7 @@
 			height: min(110vw, 460px);
 		}
 	}
-	@media (max-width: 400px) {
+	@media (max-width: 345px) {
 		.brand-word {
 			display: none;
 		}

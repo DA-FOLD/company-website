@@ -5,6 +5,8 @@ colors:
   fold-teal: "#137395"
   fold-teal-light: "#34A7AC"
   fold-ink: "#06242F"
+  fold-pink: "#F27BA5"
+  fold-pink-deep: "#B8295E"
   paper: "#F4F2EC"
   paper-shade: "#E9E6DD"
   crease: "#D9D6CC"
@@ -101,13 +103,17 @@ Key characteristics:
 
 ## Colors
 
-All colors come from the logo (`brand/dafold-logo.svg`). The palette is deliberately small.
+All colors come from the logo (`brand/dafold-logo.svg`), plus one pink accent chosen by the founders. The palette is deliberately small.
 
 ### Primary
 - **Fold Teal** `#137395`: the ink. Used for primary actions, links, panel numbers and key words. It passes WCAG AA as text on paper (about 4.8:1).
 
 ### Secondary
 - **Fold Teal Light** `#34A7AC`: the lit side of the fold. Use it **only on `fold-ink`** (about 5.6:1) for actions and highlights. Never put it on paper as text, where contrast is only about 2.6:1.
+
+### Accent
+- **Fold Pink** `#F27BA5`: only on `fold-ink` (about 6.3:1). The word "unfolded." on the cover and in the footer.
+- **Fold Pink Deep** `#B8295E`: the same pink for `paper` (about 5.3:1). The number of the step being read, and the stuck point in the consulting drawing.
 
 ### Neutral
 - **Fold Ink** `#06242F`: body text on paper, and the ground of the back panel and footer.
@@ -117,7 +123,8 @@ All colors come from the logo (`brand/dafold-logo.svg`). The palette is delibera
 - **Ink Muted** `#4A5A60`: secondary text on paper (about 6.4:1).
 
 ### Named Rules
-- **The Logo Rule.** No color enters the site that isn't in the logo or derived from paper. No purple, no gradients across sections, no status rainbow.
+- **The Pink Rule.** One pink moment per screen at most, and it means "look here", never "click here": not on buttons, links, form fields, errors, the logo, or backgrounds, and never directly against teal.
+- **The Logo Rule.** Apart from the pink accent, no color enters the site that isn't in the logo or derived from paper. No purple, no gradients across sections, no status rainbow.
 - **The Lit-Side Rule.** `fold-teal-light` lives only on `fold-ink`.
 - **The Gradient Rule.** The teal gradient from `#34A7AC` to `#137395` belongs to the logo mark alone and is never used as a background.
 
@@ -142,11 +149,13 @@ Provisional until the brand typography rule is supplied.
 ## Layout
 
 - The page is a vertical sequence of **panels**, each at least one viewport tall on desktop. Panel padding uses `spacing.panel`.
-- Six panels make the first sheet: **01 Cover** (the problem and the primary action), **02 What we do** (software engineering and consulting), **03 How we work**, **04 Who's behind it** (anonymous, with the founders' engineering background), **05 Fair questions** (the objections a buyer has, answered only with what the site already promises) and **06 Back of the sheet** (the contact form, on `fold-ink`).
+- Six panels make the first sheet: **01 Cover** (the problem and the primary action), **02 What we do** (software engineering and consulting), **03 How we work**, **04 Who's behind it** (anonymous, on `fold-ink` to break the run of paper), **05 Fair questions** (the objections a buyer has, answered only with what the site already promises) and **06 Back of the sheet** (the contact form, on `fold-ink`).
 - Content sits on a 12-column grid with generous left alignment. Text never centers across the full width.
 - The **Cover** is on `fold-ink`, like the contact panel, so the page opens and closes on the back of the sheet. Seven lines flow in under the words, climb through the stem of a brain and draw it. The brain gets scrambled, then the lines pull straight along the mark. All of them keep the curve and stop at the stem, so the lines that lead in run straight through it. Those lines then flow into the mark, the outer edge closes the silhouette, and the mark becomes the still, solid logo with nothing attached. It plays once, in under five seconds. Clicking the mark switches between solid and drawn with its lines. There is no glow and no hover effect.
 - On **phones** the same lines fall down the right margin, turn under the drawing and rise into it. The order is headline, button, drawing, words, so the drawing is on the first screen.
-- **How we work** drafts the mark beside the four steps as the reader scrolls: Listen rules the guides, Map draws the outline, Build fills it, Hand over finishes it. The panel has no fold effect, so only one thing moves at a time.
+- **How we work** drafts the mark beside the four steps as the reader scrolls: Listen rules the guides, Map draws the outline, Build fills it, Hand over finishes it. The number of the step being read is pink. Below 960px the drawing stays pinned under the bar while the steps pass beneath it. The panel has no fold effect, so only one thing moves at a time.
+- **What we do** gives each offer one small line drawing in the same hand: systems joining into one line, and a process with its stuck point. They illustrate the idea and never stand in for client work.
+- On phones the bar shows its button only after the cover's own button has left the screen.
 - The **Footer** mirrors the cover. The six panels of the ribbon fold up into a small box, which turns once and opens again, in a loop. It only runs on screen, and pressing it holds it still.
 - Each crease carries printer's fold marks: short 14px ticks at both page edges. There are no panel numbers. The only numerals are the four steps of "How a project unfolds", where the order matters.
 - Breakpoints: 640px, 960px and 1280px. Below 960px the fold animation turns off, and panels stack flat, separated by drawn creases.
@@ -167,13 +176,13 @@ Square corners throughout (`rounded.none`). It's paper, and it is cut, not molde
 ### Buttons
 - **Primary:** square, `fold-teal` with paper-colored text, in a sentence-case label. On hover it darkens to `fold-ink`, and an arrow nudges 4px.
 - **On ink:** on the back panel the primary button becomes `fold-teal-light` with `fold-ink` text.
-- Every page has one primary action: **Book a conversation**.
+- Every page has one primary action: **Start a conversation**.
 
 ### Inputs / Fields
 - Fields look like a form printed on the back of the sheet: no box, a 1px `ink-line` underline, and a label above. On focus the underline turns `fold-teal-light` at 2px. Errors are set in `ink-error`. Errors are written as plain sentences beneath the field, never as a red box.
 
 ### Navigation
-- A thin top bar on paper: the logo mark, the **DA FØLD** wordmark, panel labels as anchor links, and **Book a conversation** at the far right. On scroll the bar stays put and gains a 1px crease line. There is no transparent hero bar over imagery.
+- A thin top bar on paper: the logo mark, the **DA FØLD** wordmark, panel labels as anchor links, and **Start a conversation** at the far right. On scroll the bar stays put and gains a 1px crease line. There is no transparent hero bar over imagery.
 
 ### Fold Panel (signature component)
 - Each panel enters folded at about 70–80° on the X axis, hinged at its top crease. It unfolds to flat as it crosses the viewport (scroll-driven), with crease shading that fades as the panel flattens.
