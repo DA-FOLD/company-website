@@ -8,7 +8,7 @@
 
 	let scrolled = $state(false);
 
-	/* ---------- cover: a tangled brain pulls straight into the mark ---------- */
+	/* ---------- cover: lines flow in, draw a brain, get scrambled and pull straight into the mark ---------- */
 	let cover: HTMLElement;
 	let coverCopy: HTMLElement;
 	let coverSpot: HTMLElement;
@@ -591,7 +591,7 @@
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		column-gap: clamp(16px, 2.5vw, 40px);
-		padding: 12px clamp(16px, 6vw, 96px) 56px;
+		padding: 12px clamp(16px, 6vw, 96px) 124px;
 	}
 	.threads {
 		position: absolute;
@@ -652,6 +652,12 @@
 	.solid :global(svg) {
 		width: 100%;
 		height: 100%;
+	}
+	@media (scripting: none) {
+		.solid {
+			opacity: 1;
+			animation: none;
+		}
 	}
 	@keyframes appear {
 		to {
@@ -971,6 +977,46 @@
 		}
 	}
 	@media (max-width: 760px) {
+		/* Headline, button, drawing, then the words: the drawing has to be on the first screen. */
+		.cover {
+			min-height: 0;
+			row-gap: 0;
+			padding: 16px max(16px, 6vw) var(--space-xl);
+		}
+		.cover-copy,
+		.actions {
+			display: contents;
+		}
+		.cover-copy > *,
+		.actions > * {
+			grid-column: 1 / -1;
+			justify-self: start;
+		}
+		.cover h1 {
+			order: 1;
+			font-size: clamp(2.75rem, 12.4vw, 3.5rem);
+		}
+		.cover .btn {
+			order: 2;
+			margin-top: 20px;
+		}
+		.cover-mark {
+			order: 3;
+			margin-top: 16px;
+			height: clamp(264px, 100svh - 338px, 400px);
+		}
+		.solid {
+			bottom: auto;
+			height: calc((100% - 24px) * 0.9); /* the lines turn underneath */
+		}
+		.cover .lede {
+			order: 4;
+			margin-top: 16px;
+		}
+		.cover .actions > :last-child {
+			order: 5;
+			margin-top: var(--space-md);
+		}
 		.bar nav {
 			display: none;
 		}

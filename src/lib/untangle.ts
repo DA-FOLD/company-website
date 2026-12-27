@@ -1,30 +1,38 @@
+import { THREADS } from './brain';
 import { BODY, clamp, ease, lerp, mix, type Pt } from './logo';
-import { LOOPS } from './brain';
 
 /**
- * A tangled brain that pulls straight into the mark.
- * Seven closed threads become the ribbon, seven short strokes (cerebellum and stem) become the lower bar.
- * Every thread ends exactly parallel to the edges of the mark, and then the real SVG in `spot` takes over.
+ * Seven threads flow in, climb through the stem of a brain and draw it. The brain gets scrambled,
+ * the threads go everywhere, and then they pull straight into the mark and the real SVG in `spot` takes over.
+ * On wide screens they come from the left, under the words. On phones they fall down the right margin.
  */
 type Options = { host: HTMLElement; canvas: HTMLCanvasElement; spot: HTMLElement; copy: HTMLElement };
-type Thread = { from: Pt[]; to: Pt[]; closed: boolean; sharp: Set<number>; phase: number };
+type Thread = {
+	/** From the edge of the page to the rim of the mark. This part never moves again. */
+	tail: Pt[];
+	/** The bit between the rim and the start of the ribbon, which ends up behind the mark. */
+	behind: [Pt, Pt];
+	brain: Pt[];
+	to: Pt[];
+	sharp: Set<number>;
+	/** The short bar of the F, which starts out as the cerebellum. */
+	lobe: Pt[];
+	bar: Pt[];
+	phase: number;
+};
 
 const LINE = '#34A7AC';
-const PULL = 1.1; // seconds the brain is left alone
-const CLOSE = 3.35; // threads are straight and start to thicken
-const SOLID = 3.8;
-const END = 4.3;
 const COUNT = 7;
+const TAIL = 120; // points
+// Seconds. The whole thing stays under five, so it needs no pause button.
+const DRAW = 0.65; // the lines reach the brain
+const DRAWN = 1.75;
+const SCRAMBLE = 2;
+const PULL = 2.75;
+const CLOSE = 4.1; // straight, and starting to thicken
+const SOLID = 4.35;
+const END = 4.75;
 
-const STROKES: [Pt, Pt, Pt, Pt][] = [
-	[[300, 300], [330, 288], [392, 288], [428, 262]],
-	[[294, 316], [330, 304], [396, 304], [432, 274]],
-	[[296, 332], [334, 322], [394, 318], [426, 290]],
-	[[304, 347], [338, 340], [382, 334], [412, 310]],
-	[[318, 360], [344, 356], [368, 350], [392, 330]],
-	[[290, 340], [304, 366], [304, 394], [296, 424]],
-	[[262, 332], [274, 360], [276, 388], [268, 420]]
-];
 const HULL_IN: [Pt, Pt, Pt, Pt] = [[44.389, 275], [45.995, 308.306], [76.95, 337.527], [126.264, 366.25]];
 const HULL_OUT: [Pt, Pt, Pt, Pt] = [[0.014, 282.5], [-1.189, 326.983], [74.895, 400.399], [177.264, 466.875]];
 const FOLD: Pt = [285.014, 97.5];
@@ -48,11 +56,11 @@ function evenly(p: Pt[], n: number): Pt[] {
 }
 
 /** Points of ribbon() that are true corners; the rest lie on curves. */
-const CORNERS = [0, 1, 11, 12, 13];
+const CORNERS = [1, 11, 12, 13];
 
 /** Even spacing, but with a point exactly on every true corner. */
 function cornered(p: Pt[], n: number) {
-	const line = evenly(p, n + 1).slice(0, -1);
+	const line = evenly(p, n);
 	const sharp = new Set<number>();
 	for (const v of CORNERS.map((i) => p[i])) {
 		let k = 0;
@@ -90,25 +98,20 @@ function ribbon(t: number): Pt[] {
 	];
 }
 
-const brainLoops = LOOPS.map((s) => {
-	const n = s.split(' ').map(Number);
+const brains = THREADS.map((row) => {
+	const n = row.split(' ').map(Number);
 	return Array.from({ length: n.length / 2 }, (_, i): Pt => [n[2 * i], n[2 * i + 1]]);
 });
+// extent of the drawing, and the middle of its stem
+const LOBE_TOP: Pt[] = [[302, 311], [336, 301], [398, 296], [436, 264]];
+const LOBE_LOW: Pt[] = [[303, 365], [334, 363], [372, 354], [398, 324]];
+const BRAIN = { left: 22, right: 446, top: 18, bottom: 340, stem: 268 };
 
-/** Start and direct a loop so its points travel as little as possible. */
-function align(from: Pt[], to: Pt[]): Pt[] {
-	const n = from.length;
-	let best = Infinity, out = from;
-	for (const way of [from, [...from].reverse()])
-		for (let s = 0; s < n; s += Math.ceil(n / 48)) {
-			let sum = 0;
-			for (let i = 0; i < n; i += 9) sum += Math.hypot(way[(i + s) % n][0] - to[i][0], way[(i + s) % n][1] - to[i][1]);
-			if (sum < best) {
-				best = sum;
-				out = [...way.slice(s), ...way.slice(0, s)];
-			}
-		}
-	return out;
+function corner(centre: Pt, r: number, from: number, to: number): Pt[] {
+	return Array.from({ length: 13 }, (_, i): Pt => {
+		const a = lerp(from, to, i / 12);
+		return [centre[0] + r * Math.cos(a), centre[1] + r * Math.sin(a)];
+	});
 }
 
 export function createUntangle({ host, canvas, spot, copy }: Options) {
@@ -116,10 +119,12 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 	const body = new Path2D(BODY);
 	const solidMark = spot.firstElementChild as HTMLElement;
 	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const phone = matchMedia('(max-width: 760px)');
 	solidMark.style.animation = 'none'; // drop the no-script fallback, we are in charge now
-	let W = 0, H = 0, x0 = 0, y0 = 0, s = 0, gap = 0, left = 0, right = 1;
+	let W = 0, H = 0, x0 = 0, y0 = 0, s = 0, gap = 0;
+	let tangle = { x: 0, y: 0, rx: 0, ry: 0 };
 	let threads: Thread[] = [];
-	let start = 0, raf = 0;
+	let start = Infinity, raf = 0;
 
 	const rel = (el: HTMLElement) => {
 		const a = host.getBoundingClientRect(), b = el.getBoundingClientRect();
@@ -129,7 +134,7 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 	function build() {
 		W = host.clientWidth;
 		H = host.clientHeight;
-		const b = rel(spot), text = rel(copy);
+		const b = rel(solidMark), text = rel(copy);
 		s = Math.min((b.right - b.left) / 347, (b.bottom - b.top) / 467);
 		if (!(s > 0)) return;
 		x0 = (b.left + b.right - 347 * s) / 2;
@@ -138,95 +143,177 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 		canvas.width = W * d;
 		canvas.height = H * d;
 		c.setTransform(d, 0, 0, d, 0, 0);
-
-		// The brain is wider than the mark: let it use the free space, but never touch the words.
-		const beside = text.right < b.left;
-		left = beside ? text.right + 28 : 16;
-		right = W - 16;
-		const top = beside ? 12 : text.bottom + 16, bottom = Math.min(H - 12, b.bottom + 40);
-		const k = Math.min((right - left) / 425, (bottom - top) / 410);
-		const cx = Math.min(right - 212 * k, Math.max(left + 212 * k, x0 + 173 * s)), cy = (top + bottom) / 2;
-		left = cx - 212 * k;
-		right = cx + 212 * k;
-		const brain = (p: Pt): Pt => [cx + (p[0] - 234) * k, cy + (p[1] - 221) * k];
 		const place = (p: Pt): Pt => [x0 + p[0] * s, y0 + p[1] * s];
 
 		// The outermost threads sit just inside the edges, so the last line drawing already is the outline of the mark.
 		const edge = 0.75 / (51.25 * s);
 		gap = (51.25 * s * (1 - 2 * edge)) / (COUNT - 1);
+		const small = phone.matches;
+		const beside = !small && text.right < b.left;
+		const margin = W - Math.max(16, W * 0.06); // the outermost falling line on phones
+
+		// The brain stands on the stem of the mark, facing whichever way leaves it larger.
+		const stem = x0 + 151.9 * s, foot = y0 + 366.25 * s - 8;
+		const left = beside ? text.right + 24 : 16, right = small ? margin - 6 * gap - 12 : W - 16;
+		const top = beside ? 16 : b.top;
+		const fit = (toLeft: number, toRight: number) => Math.min((stem - left) / toLeft, (right - stem) / toRight);
+		const front = BRAIN.stem - BRAIN.left, back = BRAIN.right - BRAIN.stem;
+		const flip = fit(back, front) > fit(front, back);
+		const k = Math.min(flip ? fit(back, front) : fit(front, back), (foot - top) / (BRAIN.bottom - BRAIN.top));
+		const drop = lerp(top - BRAIN.top * k, foot - BRAIN.bottom * k, beside ? 0.8 : 0.5);
+		const inBrain = (p: Pt): Pt => [stem + (p[0] - BRAIN.stem) * k * (flip ? -1 : 1), drop + p[1] * k];
+
+		const ground = y0 + 467 * s;
+		if (small) tangle = { x: W / 2, y: (b.top + ground) / 2, rx: W / 2 - 10, ry: (ground - b.top) / 2 };
+		else {
+			const rx = beside ? Math.min(W - stem + 30, stem - text.right - 12) : W / 2 - 20;
+			tangle = { x: beside ? stem : W / 2, y: (top + 12 + ground) / 2, rx, ry: (ground - top - 12) / 2 };
+		}
+
+		const hull = [HULL_OUT[0], ...curve(HULL_OUT, 60)].map(place);
 		threads = [];
 		for (let i = 0; i < COUNT; i++) {
 			const t = lerp(edge, 1 - edge, i / (COUNT - 1));
-			const loop = brainLoops[i].map(brain);
-			const { line: to, sharp } = cornered(ribbon(t).map(place), loop.length);
-			threads.push({ from: align(loop, to), to, closed: true, sharp, phase: i * 2.4 });
+			const x = x0 + lerp(126.264, 177.514, t) * s;
+			const end: Pt = [x, y0 + lerp(366.25, 466.875, t) * s];
+			let path: Pt[];
+			if (small) {
+				// Down the margin, left under the mark and up. The outermost line takes the leftmost place, so none cross.
+				const r = 12 + (COUNT - 1 - i) * gap, fall = margin - i * gap, y = ground + 20 + (COUNT - 1 - i) * gap;
+				path = [[fall, -10], ...corner([fall - r, y - r], r, 0, Math.PI / 2), ...corner([x + r, y - r], r, Math.PI / 2, Math.PI), end];
+			} else {
+				const r = 26 + i * gap, y = ground + 24 + i * gap;
+				path = [[-10, y], ...corner([x - r, y - r], r, Math.PI / 2, 0), end];
+			}
+			const over = hull.findIndex((q) => q[0] >= x), [p0, p1] = [hull[Math.max(0, over - 1)], hull[over < 0 ? 60 : over]];
+			const rim: Pt = [x, p1[0] === p0[0] ? p1[1] : lerp(p0[1], p1[1], (x - p0[0]) / (p1[0] - p0[0]))];
+			path[path.length - 1] = rim;
+			const tail = evenly(path, TAIL);
+
+			const row = brains[flip ? COUNT - 1 - i : i].map(inBrain);
+			const brain = evenly([end, ...row], row.length + 40);
+			const { line: to, sharp } = cornered(ribbon(t).map(place), brain.length);
 			const y = lerp(248.75, 311.25, t), slope = lerp(-53.75 / 136.875, -50 / 119.375, t);
-			const bar: Pt[] = [[177.514, y], barEnd(y, slope)];
-			threads.push({ from: evenly([STROKES[i][0], ...curve(STROKES[i], 24)].map(brain), 40), to: evenly(bar.map(place), 40), closed: false, sharp: new Set(), phase: i * 1.7 });
+			const lobe = LOBE_TOP.map((p, k) => mix(p, LOBE_LOW[k], i / (COUNT - 1)));
+			threads.push({
+				tail,
+				behind: [rim, end],
+				brain,
+				to,
+				sharp,
+				lobe: evenly([lobe[0], ...curve(lobe, 24)].map(inBrain), 30),
+				bar: evenly([place([177.514, y]), place(barEnd(y, slope))], 30),
+				phase: i * 2.4 + 0.6
+			});
 		}
 	}
 
+	/** One long looping scribble per thread, slowly stirring. */
+	function scribble(i: number, u: number, t: number): Pt {
+		const f = [1.7, 2.3, 2.9, 1.9, 3.1, 2.6, 2.1][i], g = [2.6, 1.8, 2.2, 3.3, 1.7, 2.9, 2.4][i];
+		const h = threads[i].phase, q = u * Math.PI * 2, z = t * 0.55;
+		return [
+			tangle.x + tangle.rx * (0.72 * Math.sin(f * q + h + z) + 0.28 * Math.sin(5.3 * q + h * 2 - z)),
+			tangle.y + tangle.ry * (0.7 * Math.cos(g * q + h * 1.7 + z) + 0.3 * Math.sin(4.1 * q - h + z))
+		];
+	}
+
 	/** A soft curve through the points. `round` 0 makes the thread's true corners crisp. */
-	function trace(p: Pt[], { closed, sharp }: Thread, round: number, extra: number) {
-		const n = p.length, bend = (i: number) => (sharp.has(i) ? 0.5 * round : 0.5);
+	function trace(p: Pt[], sharp?: Set<number>, round = 1) {
+		if (p.length < 2) return;
 		c.beginPath();
-		if (closed) {
-			c.moveTo(...mix(p[0], p[n - 1], bend(0)));
-			for (let i = 0; i < n; i++) {
-				const q = p[i], k = bend(i);
-				c.lineTo(...mix(q, p[(i + n - 1) % n], k));
-				c.quadraticCurveTo(q[0], q[1], ...mix(q, p[(i + 1) % n], k));
-			}
-			c.closePath();
-		} else {
-			c.moveTo(...p[0]);
-			for (let i = 1; i < n - 1; i++) {
-				c.quadraticCurveTo(p[i][0], p[i][1], ...mix(p[i], p[i + 1], 0.5));
-			}
-			const [x, y] = p[n - 1], d = Math.hypot(x - p[0][0], y - p[0][1]) || 1;
-			c.lineTo(x + ((x - p[0][0]) / d) * extra, y + ((y - p[0][1]) / d) * extra);
+		c.moveTo(...p[0]);
+		for (let i = 1; i < p.length - 1; i++) {
+			const k = sharp?.has(i) ? 0.5 * round : 0.5;
+			c.lineTo(...mix(p[i], p[i - 1], k));
+			c.quadraticCurveTo(p[i][0], p[i][1], ...mix(p[i], p[i + 1], k));
 		}
+		c.lineTo(...p[p.length - 1]);
 		c.stroke();
+	}
+
+	/** The first `f` (0 to 1) of a line. */
+	function part(p: Pt[], f: number): Pt[] {
+		if (f >= 1) return p;
+		const n = f * (p.length - 1), k = Math.floor(n);
+		return [...p.slice(0, k + 1), mix(p[k], p[k + 1], n - k)];
 	}
 
 	function frame(now: number) {
 		raf = 0;
 		if (!(s > 0)) return;
 		const t = calm ? 99 : (now - start) / 1000;
-		const fat = ease((t - CLOSE) / 0.6), solid = clamp((t - SOLID) / 0.4);
+		const fat = ease((t - CLOSE) / 0.35), solid = clamp((t - SOLID) / 0.35);
 		solidMark.style.opacity = String(solid);
 		c.clearRect(0, 0, W, H);
-		if (solid === 1) return;
-
+		if (calm || t < 0) return;
 		c.lineJoin = 'round';
-		if (fat > 0) {
+		c.strokeStyle = LINE;
+		c.lineWidth = phone.matches ? 1.25 : 1.5;
+
+		// The lines that lead in. They ripple as they arrive, settle, and stay.
+		const ripple = (phone.matches ? 2.5 : 7) * (1 - ease(t / 1.7));
+		const tuck = 1 - ease((t - 3.55) / 0.4); // where they pass behind the ribbon they fade out
+		threads.forEach((th, i) => {
+			const w = (n: number) => ripple * (1 - ease(n / (TAIL * 0.55))) * Math.sin(n * 0.2 - t * 6);
+			const line = part(
+				ripple ? th.tail.map(([x, y], n): Pt => (phone.matches ? [x + w(n), y] : [x, y + w(n)])) : th.tail,
+				clamp((t - i * 0.02) / DRAW)
+			);
+			trace(line);
+			if (tuck && line.length === TAIL) {
+				c.globalAlpha = tuck;
+				trace(th.behind);
+				c.globalAlpha = 1;
+			}
+		});
+
+		if (solid < 1 && t > DRAW) {
 			c.save();
-			c.translate(x0, y0);
-			c.scale(s, s);
-			c.clip(body);
-			c.scale(1 / s, 1 / s);
-			c.translate(-x0, -y0);
-		}
-		const teal = c.createLinearGradient(x0 + 299 * s, y0 + 44 * s, x0 + 42 * s, y0 + 348 * s);
-		teal.addColorStop(0, LINE);
-		teal.addColorStop(1, '#137395');
-		c.strokeStyle = fat > 0 ? teal : LINE;
-		c.lineWidth = lerp(1.5, gap * 2.2, fat);
-		for (const th of threads) {
-			const line = th.to.map((q, n): Pt => {
-				const f = th.from[n];
-				// It comes undone from the forehead backwards.
-				const e = ease((t - PULL - 0.75 * clamp((f[0] - left) / (right - left))) / 1.45);
-				if (e === 1) return q;
-				const stir = (1 - e) * (2.2 + 9 * Math.sin(Math.PI * e)); // uneasy while it waits, loose while it is pulled
-				return [
-					lerp(f[0], q[0], e) + Math.sin(t * 2.1 + f[1] * 0.021 + th.phase) * stir,
-					lerp(f[1], q[1], e) + Math.cos(t * 1.7 + f[0] * 0.019 + th.phase) * stir
-				];
+			if (fat > 0) {
+				c.translate(x0, y0);
+				c.scale(s, s);
+				c.clip(body);
+				c.scale(1 / s, 1 / s);
+				c.translate(-x0, -y0);
+				const teal = c.createLinearGradient(x0 + 299 * s, y0 + 44 * s, x0 + 42 * s, y0 + 348 * s);
+				teal.addColorStop(0, LINE);
+				teal.addColorStop(1, '#137395');
+				c.strokeStyle = teal;
+				c.lineWidth = lerp(c.lineWidth, gap * 2.2, fat);
+			}
+			const crisp = 1 - ease((t - 3.4) / 0.5);
+			threads.forEach((th, i) => {
+				const last = th.to.length - 1;
+				const line = th.to.map((q, n): Pt => {
+					const u = n / last;
+					const tidy = ease((t - PULL - u * 0.25 - i * 0.02) / 0.8);
+					if (tidy === 1) return q;
+					const mess = ease((t - SCRAMBLE - (1 - u) * 0.15) / 0.6) * ease(u / 0.1);
+					const from = mess ? mix(th.brain[n], scribble(i, u, t), mess) : th.brain[n];
+					return mix(from, q, tidy);
+				});
+				const drawn = (t - DRAW - i * 0.02) / (DRAWN - DRAW - 0.12);
+				if (drawn > 0) trace(part(line, 1 - (1 - clamp(drawn)) ** 1.6), th.sharp, crisp);
+
+				const grown = ease((t - 1.15 - i * 0.03) / 0.45);
+				if (!grown) return;
+				const bar = th.bar.map((q, n): Pt => {
+					const u = n / (th.bar.length - 1);
+					const tidy = ease((t - PULL - 0.15 - i * 0.03) / 0.8);
+					if (tidy === 1) return q;
+					const mess = ease((t - SCRAMBLE - i * 0.02) / 0.6);
+					const from = mess ? mix(th.lobe[n], scribble(i, 0.35 + u * 0.2, t), mess) : th.lobe[n];
+					return mix(from, q, tidy);
+				});
+				if (fat) {
+					const [a, b] = [bar[0], bar[bar.length - 1]]; // the clip trims the overshoot
+					bar.push(mix(a, b, 1 + (fat * gap * 1.5) / Math.hypot(b[0] - a[0], b[1] - a[1])));
+				}
+				trace(part(bar, grown));
 			});
-			trace(line, th, 1 - ease((t - 2.7) / 0.6), fat * gap * 1.5); // the clip trims the overshoot
+			c.restore();
 		}
-		if (fat > 0) c.restore();
 		if (t < END + 0.1) kick();
 	}
 	const kick = () => {
@@ -241,13 +328,23 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 		kick();
 	});
 	ro.observe(host);
-	play();
+	// Starts when there is something to see, so it isn't wasted below the edge of a small screen.
+	const io = new IntersectionObserver(
+		([entry]) => {
+			if (!entry.isIntersecting) return;
+			io.disconnect();
+			play();
+		},
+		{ threshold: 0.3 }
+	);
+	io.observe(spot);
 
 	return {
 		play,
 		destroy() {
 			cancelAnimationFrame(raf);
 			ro.disconnect();
+			io.disconnect();
 		}
 	};
 }

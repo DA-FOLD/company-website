@@ -1,48 +1,90 @@
 # Run from the repository root: python3 brand/brain.py (needs numpy and scipy, about 20 seconds).
-# Seven closed loops grown inside a brain silhouette (differential growth), so they crease like real gyri.
+# Seven threads enter through the brain stem and grow until they fill the side view of a brain,
+# creasing as they run out of room (differential growth). They never cross.
 import numpy as np
 from scipy.spatial import cKDTree
 from scipy.interpolate import splprep, splev
-rng=np.random.default_rng(7)
-# side view, facing left; cerebrum only
-K=np.array([[28,205],[22,160],[42,108],[86,62],[146,32],[214,20],[284,26],[348,50],[402,92],[436,146],[446,200],[432,246],[398,272],[352,280],[312,290],[276,318],[226,334],[176,330],[142,308],[128,280],[96,268],[56,250]],float)
-tck,_=splprep(np.vstack([K,K[:1]]).T,s=0,per=True);O=np.array(splev(np.linspace(0,1,600,endpoint=False),tck)).T
+
+SEED, GROWTH, WANDER = 23, 0.004, 0.25
+rng = np.random.default_rng(SEED)
+OUTLINE = np.array([[28,205],[22,160],[42,108],[86,62],[146,32],[214,20],[284,26],[348,50],[402,92],[436,146],[446,200],[432,246],[398,272],[352,284],[318,300],[290,318],[256,328],[216,334],[176,330],[142,308],[128,280],[96,268],[56,250]], float)
+tck, _ = splprep(np.vstack([OUTLINE, OUTLINE[:1]]).T, s=0, per=True)
+O = np.array(splev(np.linspace(0, 1, 600, endpoint=False), tck)).T
+
 def inside(p):
-    a=O;b=np.roll(O,-1,0);x,y=p[:,0:1],p[:,1:2]
-    c=((a[:,1]>y)!=(b[:,1]>y))&(x<(b[:,0]-a[:,0])*(y-a[:,1])/(b[:,1]-a[:,1]+1e-12)+a[:,0])
-    return c.sum(1)%2==1
-ot=cKDTree(O);cen=O.mean(0)
-seeds=[[90,170],[170,100],[180,220],[270,90],[290,200],[370,130],[385,215]]
-L=[np.array(c)+14*np.c_[np.cos(a:=np.linspace(0,2*np.pi,20,endpoint=False)),np.sin(a)] for c in seeds]
-R=15.5;MAX=6.2
+    a, b = O, np.roll(O, -1, 0)
+    x, y = p[:, 0:1], p[:, 1:2]
+    c = ((a[:, 1] > y) != (b[:, 1] > y)) & (x < (b[:, 0] - a[:, 0]) * (y - a[:, 1]) / (b[:, 1] - a[:, 1] + 1e-12) + a[:, 0])
+    return c.sum(1) % 2 == 1
+
+edge, centre = cKDTree(O), O.mean(0)
+AIM = [[95, 250], [62, 165], [130, 80], [235, 55], [335, 75], [415, 140], [405, 235]]
+FIXED = 6  # points at the start of a thread that never move: the stem
+threads = []
+for i, aim in enumerate(AIM):
+    x = 268 + (i - 3) * 8
+    # up the stem, then fan out: the outer threads turn off first, so none has to cross another
+    turn = 300 - (3 - abs(i - 3)) * 16
+    stem = np.array([[x, y] for y in np.linspace(340, turn, 6)])
+    n = int(np.hypot(*(np.array(aim) - stem[-1])) / 5)
+    ray = stem[-1] + (np.array(aim) - stem[-1]) * np.linspace(0, 1, n + 1)[1:, None]
+    threads.append(np.vstack([stem, ray]))
+
+R, LONGEST = 15.5, 6.2
 for it in range(900):
-    P=np.vstack(L);ids=np.concatenate([[i]*len(l) for i,l in enumerate(L)]);t=cKDTree(P)
-    pr=t.query_pairs(R,output_type='ndarray');F=np.zeros_like(P)
-    d=P[pr[:,0]]-P[pr[:,1]];n=np.hypot(*d.T)+1e-9;f=(d/n[:,None])*((R-n)/R)[:,None]
-    np.add.at(F,pr[:,0],f);np.add.at(F,pr[:,1],-f);F*=.55
-    k=0;new=[]
-    for l in L:
-        m=len(l);q=(np.roll(l,1,0)+np.roll(l,-1,0))/2-l;F[k:k+m]+=q*.32;k+=m
-    dd,j=ot.query(P);ins=inside(P);w=np.where(ins,np.clip(1-dd/7,0,1),1.5+dd*.3)
-    toward=cen-P;nrm=O[j]-P;nrm/=np.hypot(*nrm.T)[:,None]+1e-9
-    F+=np.where(ins[:,None],-nrm,nrm)*w[:,None]
-    P=P+np.clip(F,-2,2);k=0
-    for l in L:
-        m=len(l);l=P[k:k+m];k+=m;e=np.roll(l,-1,0)-l;ln=np.hypot(*e.T);o=[]
-        grow=(rng.random(m)<.012) if len(P)<2350 else np.zeros(m,bool)
-        for i in range(m):
-            o.append(l[i])
-            if ln[i]>MAX or grow[i]: o.append(l[i]+e[i]/2)
-        new.append(np.array(o))
-    L=new
-print([len(l) for l in L])
+    P = np.vstack(threads)
+    pairs = cKDTree(P).query_pairs(R, output_type='ndarray')
+    F = np.zeros_like(P)
+    d = P[pairs[:, 0]] - P[pairs[:, 1]]
+    n = np.hypot(*d.T) + 1e-9
+    # personal space: tight in the stem, roomy above it
+    away = np.hypot(*((P[pairs[:, 0]] + P[pairs[:, 1]]) / 2 - [268, 330]).T)
+    room = np.clip(7.5 + (away - 40) * 0.12, 7.5, R)
+    f = (d / n[:, None]) * (np.clip(room - n, 0, None) / room)[:, None]
+    np.add.at(F, pairs[:, 0], f)
+    np.add.at(F, pairs[:, 1], -f)
+    F *= 0.6
+    k = 0
+    pinned = np.zeros(len(P), bool)
+    for l in threads:
+        m = len(l)
+        F[k + 1:k + m - 1] += ((l[:-2] + l[2:]) / 2 - l[1:-1]) * 0.32
+        pinned[k:k + FIXED] = True
+        k += m
+    dist, j = edge.query(P)
+    ins = inside(P)
+    push = np.where(ins, np.clip(1 - dist / 7, 0, 1), 1.5 + dist * 0.3)
+    nrm = O[j] - P
+    nrm /= np.hypot(*nrm.T)[:, None] + 1e-9
+    F += np.where(ins[:, None], -nrm, nrm) * push[:, None]
+    F += rng.normal(0, WANDER, F.shape)
+    # nothing may slip in between the lines of the stem
+    dx = P[:, 0] - 268
+    wedge = (np.abs(dx) < 30) & (P[:, 1] > 246 + 2 * np.abs(dx))
+    F[wedge] += np.c_[np.sign(dx) * 1.6, np.full(len(P), -1.2)][wedge]
+    F[pinned] = 0
+    P = P + np.clip(F, -2, 2)
+    k, grown, full = 0, [], len(P) > 2350
+    for l in threads:
+        m = len(l)
+        l = P[k:k + m]
+        k += m
+        e = np.diff(l, axis=0)
+        split = (np.hypot(*e.T) > LONGEST) | (False if full else rng.random(m - 1) < GROWTH)
+        split[:FIXED] = False
+        at = np.nonzero(split)[0]
+        grown.append(np.insert(l, at + 1, l[at] + e[at] / 2, axis=0))
+    threads = grown
+
 def smooth(l):
-    for _ in range(3): l=(np.roll(l,1,0)+2*l+np.roll(l,-1,0))/4
-    c=np.vstack([l,l[:1]]);d=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]
-    u=np.linspace(0,d[-1],max(220,int(d[-1]/8)),endpoint=False)
-    return np.c_[np.interp(u,d,c[:,0]),np.interp(u,d,c[:,1])]
-rows=[' '.join(f'{x:.0f} {y:.0f}' for x,y in smooth(l)) for l in L]
-print([len(r.split())//2 for r in rows])
-with open('src/lib/brain.ts','w') as f:
-    f.write("// Generated by brand/brain.py: seven closed loops grown to fill the side view of a brain (470 x 440).\n")
-    f.write("export const LOOPS = [\n"+',\n'.join(f"\t'{r}'" for r in rows)+"\n];\n")
+    for _ in range(3):
+        l = np.vstack([l[:1], (l[:-2] + 2 * l[1:-1] + l[2:]) / 4, l[-1:]])
+    d = np.r_[0, np.cumsum(np.hypot(*np.diff(l, axis=0).T))]
+    u = np.linspace(0, d[-1], max(220, int(d[-1] / 7.5)))
+    return np.c_[np.interp(u, d, l[:, 0]), np.interp(u, d, l[:, 1])]
+
+rows = [' '.join(f'{x:.0f} {y:.0f}' for x, y in smooth(l)) for l in threads]
+print([len(l) for l in threads], [len(r.split()) // 2 for r in rows])
+with open('src/lib/brain.ts', 'w') as f:
+    f.write('// Generated by brand/brain.py: seven threads that enter through the stem and fill the side view of a brain (470 x 440).\n')
+    f.write('export const THREADS = [\n' + ',\n'.join(f"\t'{r}'" for r in rows) + '\n];\n')
