@@ -210,20 +210,23 @@ for (const [k, a, b] of [['stem', 'tip', 'elbow'], ['arm', 'elbow', 'fold'], ['t
 /* ---------- 5. Strands: loose threads that run together into one ribbon ---------- */
 {
 	const N = 7;
-	const joints = [[[126.26, 380], [177.5, 480]], [[126.26, 166.25], [177.51, 202.5]], [[285, 97.5], [346, 104]], [[285, 97.5], [347, 68]], [[177.5, 54.4], [177.5, 0]], [[44.4, 108.75], [0, 76.25]], [[44.39, 275], [0, 282.5]]];
-	let css = handover(2.75) + `
+	const joints = [[[126.26, 380], [177.5, 480]], [[126.26, 166.25], [177.51, 202.5]], [[285, 97.5], [347, 133.6]], [[285, 97.5], [347, 68]], [[177.5, 54.4], [177.5, 0]], [[44.4, 108.75], [0, 76.25]], [[44.39, 275], [0, 282.5]]];
+	let css = handover(3.05) + `
 .~t{stroke:url(#~a);stroke-width:13;stroke-linejoin:round;stroke-dasharray:1 1;animation:~run 1.9s cubic-bezier(.5,0,.2,1) both,~fat .8s cubic-bezier(.6,0,.2,1) 1.95s both}
-.~sh{animation:~sh .6s ease-out 2.15s both}
+.~sh{animation:~sh .5s ease-out 2.55s both}
 @keyframes ~run{from{stroke-dashoffset:1.01}to{stroke-dashoffset:0}}
 @keyframes ~fat{from{stroke-width:2}to{stroke-width:13}}
 @keyframes ~sh{from{opacity:0}to{opacity:1}}`;
 	let body = '';
 	for (let i = 0; i < N; i++) {
 		const t = (i + 0.5) / N, dl = r(((i * 3) % N) * 0.07);
-		const pts = joints.map(([a, b]) => P(lerp(a, b, t)));
+		const j = joints.map(([a, b]) => lerp(a, b, t));
+		// j[2] is the free end of the arm: run parallel to its edges, then round the corner up to the fold, as the master does
+		const into = lerp(j[2], j[1], (22 * t) / Math.hypot(j[2][0] - j[1][0], j[2][1] - j[1][1]));
+		const arm = `M${P(j[0])}L${P(j[1])}L${P(into)}Q${P(j[2])} ${P([j[2][0], j[2][1] - 24 * t])}L${j.slice(3).map(P).join('L')}`;
 		const h = inner.map((p, k) => lerp(p, outer[k], t)).reverse();
 		const y = 248.75 + 62.5 * t, st = `style="animation-delay:${dl}s,${r(1.95 + dl / 3)}s"`;
-		body += `<path class="~t" pathLength="1" ${st} d="M${pts.join('L')}${C(h)}"/><path class="~t" pathLength="1" style="animation-delay:${r(dl + 0.45)}s,${r(1.95 + dl / 3)}s" d="M172 ${r(y + 2)}L322 ${r(y - 58)}"/>\n`;
+		body += `<path class="~t" pathLength="1" ${st} d="${arm}${C(h)}"/><path class="~t" pathLength="1" style="animation-delay:${r(dl + 0.45)}s,${r(1.95 + dl / 3)}s" d="M172 ${r(y + 2)}L322 ${r(y - 58)}"/>\n`;
 	}
 	out.strands = svg('strands', css, `<g class="~parts"><g clip-path="url(#~all)">${body}<g class="~sh">${shade}</g></g></g>\n${mark('~mark')}`, `<clipPath id="~all"><path d="${BODY}" clip-rule="nonzero"/></clipPath>\n`);
 }
