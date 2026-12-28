@@ -26,6 +26,7 @@ type Thread = {
 
 const LINE = '#34A7AC';
 const COUNT = 7;
+const ACCENT = 4; // this thread wears --strand-accent, but never on the mark itself
 const TAIL = 120; // points
 // Seconds. The whole thing stays under five, so it needs no pause button.
 const DRAW = 0.65; // the lines reach the brain
@@ -116,6 +117,12 @@ const LOBE_TOP: Pt[] = [[302, 311], [336, 301], [398, 296], [436, 264]];
 const LOBE_LOW: Pt[] = [[303, 365], [334, 363], [372, 354], [398, 324]];
 const BRAIN = { left: 22, right: 446, top: 18, bottom: 340, stem: 268 };
 
+/** Between two #rrggbb colours. */
+function tint(a: string, b: string, t: number) {
+	const at = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+	return `rgb(${[1, 3, 5].map((i) => Math.round(lerp(at(a, i), at(b, i), t))).join(' ')})`;
+}
+
 function corner(centre: Pt, r: number, from: number, to: number): Pt[] {
 	return Array.from({ length: 13 }, (_, i): Pt => {
 		const a = lerp(from, to, i / 12);
@@ -134,6 +141,8 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 	let tangle = { x: 0, y: 0, rx: 0, ry: 0 };
 	let threads: Thread[] = [];
 	let start = Infinity, raf = 0, last = 0;
+	const own = getComputedStyle(host).getPropertyValue('--strand-accent').trim();
+	const accent = /^#[0-9a-f]{6}$/i.test(own) ? own : LINE;
 	let lines = calm ? 0 : 1, want = 0; // 1 is the drawn mark with its lines, 0 the solid one
 
 	const rel = (el: HTMLElement) => {
@@ -276,9 +285,18 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 		c.strokeStyle = LINE;
 		c.lineWidth = phone.matches ? 1.25 : 1.5;
 
+		// One thread is in the accent through the brain and the scramble. Pulled into the mark it turns teal, and what
+		// leads in fades to teal on the way there. It comes and goes with the lines.
+		const tamed = ease((t - PULL) / (SETTLE - PULL - 0.15)), held = tint(accent, LINE, tamed);
+		const [m, n] = phone.matches ? [0, y0 + 467 * s] : [x0 + 126 * s, 0];
+		const fade = c.createLinearGradient(m * 0.3, n * 0.3, m * 0.92, n * 0.92);
+		fade.addColorStop(0, tint(LINE, accent, ease((lines - 0.35) / 0.6)));
+		fade.addColorStop(1, held);
+
 		// The lines that lead in. They ripple as they arrive, and leave by flowing into the mark.
 		const ripple = (phone.matches ? 2.5 : 7) * (1 - ease(t / 1.7));
 		threads.forEach((th, i) => {
+			c.strokeStyle = i === ACCENT ? fade : LINE;
 			const w = (n: number) => ripple * (1 - ease(n / (TAIL * 0.55))) * Math.sin(n * 0.2 - t * 6);
 			const line = part(
 				ripple ? th.tail.map(([x, y], n): Pt => (phone.matches ? [x + w(n), y] : [x, y + w(n)])) : th.tail,
@@ -290,6 +308,7 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 			if (long > 1) trace(part(th.behind, 1, (ease((gone - 0.8) / 0.2) * gap * 0.5) / long)); // clear of the outer edge once that is closed
 		});
 
+		c.strokeStyle = LINE;
 		if (t > DRAW) {
 			c.save();
 			if (fat > 0) {
@@ -306,6 +325,7 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 			}
 			const crisp = 1 - ease((t - 3.4) / 0.5);
 			threads.forEach((th, i) => {
+				if (!fat) c.strokeStyle = i === ACCENT ? held : LINE;
 				const last = th.to.length - 1;
 				const line = th.to.map((q, n): Pt => {
 					const u = n / last;
