@@ -108,19 +108,21 @@ export function createStrands(panels: HTMLElement[]) {
 		return box(r);
 	};
 
+	/** Where the cover's lines turn up into the mark, which is drawn 347 × 467 and fitted in its box. */
+	const stem = (b: Box) => (b.left + b.right) / 2 - 22 * Math.min((b.right - b.left) / 347, (b.bottom - b.top) / 467);
+
 	function measure() {
 		const get = (s: string) => document.querySelector(s)!;
 		const steps = [...document.querySelectorAll('.steps li')];
 		return {
 			sheets: panels.map(box),
+			stem: stem(box(get('.solid'))),
 			whatTitle: words(get('#what-title')),
 			stuck: box(get('.stuck')),
 			offers: box(get('.offers')),
 			steps: steps.map((li) => ({ all: box(li), text: words(li.lastElementChild!) })),
 			whoTitle: words(get('#who-title')),
 			whoCopy: box(get('.who-copy')),
-			askTitle: words(get('#questions-title')),
-			asks: box(get('.questions')),
 			intro: words(get('.contact-intro')),
 			form: box(get('.contact-form')),
 			copy: panels.flatMap((panel, i) =>
@@ -132,48 +134,29 @@ export function createStrands(panels: HTMLElement[]) {
 	}
 	type Page = ReturnType<typeof measure>;
 
-	/** In from one side on a wave, round a half circle, and back out along the same wave. */
-	function hook(side: number, nose: number, top: number, bottom: number, most: number): Line {
-		const W = document.documentElement.clientWidth, room = side > 0 ? W - nose : nose;
-		const swell = Math.min((bottom - top) * 0.12, room * 0.09);
-		const gap = Math.min(most, (bottom - top - swell * 2) / 16), half = (bottom - top) / 2 - swell - MID * gap;
-		const mid = (top + bottom) / 2 - swell, step = Math.max(2, half / 14);
-		const cx = nose + side * (MID * gap + half), long = Math.max(0, (side > 0 ? W - cx : cx) + 160);
-		const xs: number[] = [], ys: number[] = [], legs = Math.ceil(long / step), turn = Math.round((half * Math.PI) / step);
-		const leg = (i: number, way: number) => {
-			const x = (long * i) / legs;
-			xs.push(cx + side * x);
-			ys.push(mid + way * half + swell * (1 - Math.cos((x / room) * Math.PI * 1.5)));
-		};
-		for (let i = legs; i > 0; i--) leg(i, -1);
-		for (let i = 0; i <= turn; i++) {
-			const t = (i / turn) * Math.PI;
-			xs.push(cx - side * half * Math.sin(t));
-			ys.push(mid - half * Math.cos(t));
-		}
-		for (let i = 1; i <= legs; i++) leg(i, 1);
-		return { xs, ys, gaps: xs.map(() => gap) };
-	}
-
-	/** In from the right in one pass, round a quarter turn, and away under the sheet above. */
-	function tuck(nose: number, crease: number, floor: number, most: number): Line {
-		const W = document.documentElement.clientWidth, h = floor - crease, gap = Math.min(most, h / 13);
-		const r = h - MID * gap, y = floor - MID * gap, cx = nose + MID * gap + r, step = Math.max(2, r / 24);
-		const xs: number[] = [], ys: number[] = [], long = Math.max(0, W + 160 - cx), legs = Math.ceil(long / step);
-		const turn = Math.round((r * Math.PI) / 2 / step), over = Math.ceil(30 / step);
-		for (let i = legs; i > 0; i--) {
-			const x = (long * i) / legs;
-			xs.push(cx + x);
-			ys.push(y - h * 0.07 * (1 - Math.cos((x / Math.max(W - cx, 200)) * Math.PI * 1.4)));
-		}
+	/**
+	 * Out from under the crease at `edge`, round a quarter turn, and away to one side on a wave.
+	 * `down` is 1 below the crease and -1 above it, `side` 1 for right and -1 for left.
+	 */
+	function tuck(x: number, edge: number, h: number, down: number, side: number, most: number): Line {
+		const W = document.documentElement.clientWidth, gap = Math.min(most, h / 13), r = h - MID * gap;
+		const cx = x + side * r, y = edge + down * r, step = Math.max(2, r / 24), room = side > 0 ? W - cx : cx;
+		const xs: number[] = [], ys: number[] = [], long = Math.max(0, room + 160);
+		const turn = Math.round((r * Math.PI) / 2 / step), legs = Math.ceil(long / step);
+		for (let i = Math.ceil(30 / step); i > 0; i--) xs.push(x), ys.push(edge - down * i * step);
 		for (let i = 0; i <= turn; i++) {
 			const t = ((i / turn) * Math.PI) / 2;
-			xs.push(cx - r * Math.sin(t));
-			ys.push(crease + r * Math.cos(t));
+			xs.push(cx - side * r * Math.cos(t));
+			ys.push(edge + down * r * Math.sin(t));
 		}
-		for (let i = 1; i <= over; i++) xs.push(cx - r), ys.push(crease - i * step);
+		for (let i = 1; i <= legs; i++) {
+			const far = (long * i) / legs;
+			xs.push(cx + side * far);
+			ys.push(y - down * h * 0.07 * (1 - Math.cos((far / Math.max(room, 200)) * Math.PI * 1.4)));
+		}
 		return { xs, ys, gaps: xs.map(() => gap) };
 	}
+	const reverse = ({ xs, ys, gaps }: Line): Line => ({ xs: xs.toReversed(), ys: ys.toReversed(), gaps: gaps.toReversed() });
 
 	/** A longer sweep through the given corners, eased so no curve starts with a jolt. */
 	function ribbon(ways: Way[]): Line {
@@ -192,23 +175,27 @@ export function createStrands(panels: HTMLElement[]) {
 		return { xs, ys, gaps: wide };
 	}
 
+	/** Each sweep leaves by the side on which the next comes in: out right, in right, out left, in left. */
 	function wide(p: Page, W: number): Line[] {
-		const [, what, how, , ask, contact] = p.sheets;
+		const [, what, how, who, , contact] = p.sheets;
 		const full = Math.min(30, W * 0.0185);
 		const middle = (p.whoTitle.right + p.whoCopy.left) / 2;
 		const open = Math.min(full * 1.4, (p.whoCopy.left - p.whoTitle.right) / 8.5);
-		const under = (p.steps[3].text.bottom + how.bottom) / 2 + 10, over = (ask.top + p.asks.top) / 2;
+		const under = (p.steps[3].text.bottom + how.bottom) / 2 + 10;
+		// It leaves through the ink under "Small, on purpose." and never skims along the crease.
+		const below = (p.whoTitle.bottom + who.bottom) / 2 - 4, slim = Math.min(20, (who.bottom - p.whoTitle.bottom - 44) / 6);
+		const h = Math.min(contact.bottom - p.intro.bottom - 56, 340), last = Math.min(24, h / 13);
 		return [
-			tuck(p.whatTitle.right + 80, what.top, p.stuck.top - 48, 24),
+			tuck(p.stem, what.top, p.stuck.top - 48 - what.top, 1, 1, 24),
 			ribbon([
 				{ x: W + 160, y: under - 50, r: 0, gap: full * 0.6 },
 				{ x: W * 0.8, y: under - 10, r: 500, gap: full * 0.7 },
 				{ x: middle, y: under + 20, r: 330, gap: open },
-				{ x: middle, y: over, r: 330, gap: open },
-				{ x: W * 0.8, y: over, r: 500, gap: full * 0.7 },
-				{ x: W + 160, y: over - 40, r: 0, gap: full * 0.6 }
+				{ x: middle, y: below, r: 260, gap: open * 0.8 },
+				{ x: p.whoTitle.right - 60, y: below, r: 0, gap: slim },
+				{ x: -160, y: below, r: 0, gap: slim }
 			]),
-			hook(-1, p.form.left - 60, p.intro.bottom + 44, contact.bottom - 34, 30)
+			reverse(tuck(p.form.left - 64 - MID * last, contact.bottom, h, -1, -1, 24))
 		];
 	}
 
@@ -216,9 +203,10 @@ export function createStrands(panels: HTMLElement[]) {
 	function narrow(p: Page, W: number): Line[] {
 		const [, what, how] = p.sheets;
 		const under = (p.steps[3].text.bottom + how.bottom) / 2, room = W - p.whoTitle.right;
+		const room1 = p.offers.top - 20 - what.top, near = Math.min(18, room1 / 13);
 		const open = Math.min(22, room / 9), bay = p.whoTitle.right + room * 0.5, r = clamp(W / 800) * 90 + 50;
 		return [
-			tuck(p.whatTitle.right + 16, what.top, p.offers.top - 20, 18),
+			tuck(p.whatTitle.right + 16 + MID * near, what.top, room1, 1, 1, 18),
 			ribbon([
 				{ x: W + 120, y: under - 14, r: 0, gap: open * 0.7 },
 				{ x: bay, y: under, r, gap: open },
@@ -276,8 +264,7 @@ export function createStrands(panels: HTMLElement[]) {
 			// Where the strands pass behind words, a soft veil of the sheet's own colour quiets them.
 			for (const { sheet: on, loud, at } of p.copy) {
 				if (on !== i || at.right - at.left < 1) continue;
-				const near = xs.some((x, j) => x > at.left - 90 && x < at.right + 90 && ys[j] > at.top - 90 && ys[j] < at.bottom + 90);
-				if (!near) continue;
+				if (!strands.some((line) => line.some(([x, y]) => x > at.left - 6 && x < at.right + 6 && y > at.top && y < at.bottom))) continue;
 				const veil = document.createElement('i');
 				if (loud) veil.className = 'loud';
 				const inset = Math.min(20, (at.right - at.left) / 4); // the margins beside the words stay crisp

@@ -270,7 +270,13 @@
 			<h2 id="what-title" class="wide-title">Two ways we help.</h2>
 			<div class="offers">
 				<div class="offer">
-					<JoinDrawing paused={held} />
+					<div class="moving">
+						<JoinDrawing paused={held} />
+						<button type="button" class="hold" aria-label={held ? 'Play the two drawings' : 'Pause the two drawings'} onclick={() => (held = !held)}>
+							<svg viewBox="0 0 12 12" aria-hidden="true"><path d={held ? 'M2 0L12 6L2 12Z' : 'M1 0H4V12H1ZM8 0H11V12H8Z'} /></svg>
+							{held ? 'Play' : 'Pause'}
+						</button>
+					</div>
 					<h3>Custom software engineering</h3>
 					<p>
 						We design and build software around how your business actually runs: internal tools,
@@ -288,9 +294,6 @@
 					</p>
 				</div>
 			</div>
-			<button type="button" class="hold" aria-pressed={held} aria-label="Pause the two drawings" onclick={() => (held = !held)}>
-				<svg viewBox="0 0 12 12" aria-hidden="true"><path d={held ? 'M2 0L12 6L2 12Z' : 'M1 0H4V12H1ZM8 0H11V12H8Z'} /></svg>
-			</button>
 		</div>
 	</section>
 
@@ -480,11 +483,7 @@
 		height: 72px;
 		padding: 0 max(clamp(16px, 4vw, 48px), (100% - 1376px) / 2);
 		background: var(--paper);
-		border-bottom: 1px solid transparent;
-		transition:
-			border-color 0.3s ease,
-			background-color 0.3s ease,
-			color 0.3s ease;
+		border-bottom: 1px solid transparent; /* it changes sheet at once: a fade passes through grey */
 	}
 	.bar.scrolled {
 		border-bottom-color: var(--crease);
@@ -738,20 +737,27 @@
 		line-height: 1;
 		letter-spacing: -0.015em;
 	}
+	.moving {
+		position: relative;
+		max-width: 480px;
+	}
 	.hold {
-		grid-column: 1 / -1;
-		justify-self: end;
-		margin-top: calc(-1 * var(--space-lg));
-		width: 44px;
-		height: 44px;
-		padding: 16px;
-		margin-right: -16px;
+		position: absolute;
+		right: -10px;
+		bottom: -6px;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 0 10px;
 		background: none;
 		border: 0;
+		font: 500 0.875rem/1 var(--font-body);
 		color: var(--ink-muted);
 		cursor: pointer;
 	}
 	.hold svg {
+		width: 11px;
 		fill: currentColor;
 	}
 	.hold:hover {
@@ -761,6 +767,9 @@
 		.hold {
 			display: none;
 		}
+	}
+	#what-we-do {
+		padding-bottom: calc(var(--space-panel) * 0.67);
 	}
 	.offers {
 		grid-column: 1 / -1;
@@ -814,10 +823,10 @@
 			align-self: start;
 		}
 		.steps li {
-			min-height: 30vh;
+			min-height: 23vh;
 		}
 		.steps li:last-child {
-			min-height: 46vh;
+			min-height: 24vh;
 		}
 	}
 	.steps {
@@ -909,6 +918,10 @@
 	.contact-intro {
 		grid-column: 1 / span 5;
 	}
+	.contact-intro h2 {
+		font-size: clamp(2.5rem, 5vw, 4.5rem);
+		line-height: 1;
+	}
 	.contact-intro p {
 		margin-top: var(--space-md);
 		color: var(--ink-text-muted);
@@ -999,7 +1012,7 @@
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		grid-template-rows: 1fr auto;
 		column-gap: clamp(24px, 6vw, 96px);
-		min-height: min(100svh, 900px);
+		min-height: min(84svh, 760px);
 		padding: var(--space-xl) max(clamp(16px, 6vw, 96px), (100% - 1280px) / 2) var(--space-lg);
 		background: var(--fold-ink);
 		color: var(--ink-foot-text);
@@ -1010,7 +1023,7 @@
 		overflow: clip;
 	}
 	.foot-mark {
-		height: min(68svh, 620px);
+		height: min(54svh, 500px);
 		align-self: center;
 	}
 	.foot-copy {
@@ -1229,8 +1242,7 @@
 			opacity: 0;
 			transition:
 				opacity 0.25s ease,
-				visibility 0.25s,
-				background-color 0.25s ease;
+				visibility 0.25s;
 		}
 		.bar .btn-small.asked {
 			visibility: visible;
@@ -1254,7 +1266,7 @@
 			row-gap: var(--space-lg);
 		}
 		.foot-mark {
-			height: min(110vw, 460px);
+			height: min(92vw, 400px);
 		}
 	}
 	@media (max-width: 345px) {

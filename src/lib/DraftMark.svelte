@@ -46,7 +46,7 @@
 	</defs>
 	<g stroke="#137395" vector-effect="non-scaling-stroke" opacity={0.42 - 0.24 * span(3, 3.8)}>
 		{#each guides as d, i (i)}
-			<path {d} pathLength="1" stroke-dasharray="1 1" stroke-dashoffset={1.01 * (1 - ease(span(i * 0.05, 0.45 + i * 0.05)))} />
+			<path {d} pathLength="1" stroke-dasharray="1 2" stroke-dashoffset={1.01 * (1 - ease(span(i * 0.05, 0.45 + i * 0.05)))} />
 		{/each}
 	</g>
 	<g mask="url(#draft-m)">
@@ -55,7 +55,7 @@
 	</g>
 	<g stroke="#137395" stroke-width="2.5" opacity={1 - span(3, 3.5)}>
 		{#each outline as d, i (i)}
-			<path {d} pathLength="1" stroke-dasharray="1 1" stroke-dashoffset={1.01 * (1 - span(1, 1.9))} />
+			<path {d} pathLength="1" stroke-dasharray="1 2" stroke-dashoffset={1.01 * (1 - span(1, 1.9))} />
 		{/each}
 	</g>
 	<g fill="#F4F2EC" stroke="#137395" stroke-width="1.5">
