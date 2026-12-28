@@ -286,10 +286,13 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 		c.lineWidth = phone.matches ? 1.25 : 1.5;
 
 		// One thread is in the accent from the edge of the page until it stands straight in the mark. Only then does it
-		// melt into teal, just before the lines close up. When the lines come back it fades out before the mark. It comes and goes with the lines.
+		// melt into teal, just before the lines close up. When the lines come back it fades out at the stem. It comes and goes with the lines.
 		const tamed = clamp((t - SETTLE + 0.05) / 0.65), held = tint(accent, LINE, tamed);
-		const [m, n] = phone.matches ? [0, y0 + 467 * s] : [x0 + 126 * s, 0];
-		const fade = c.createLinearGradient(m * 0.3, n * 0.3, m * 0.92, n * 0.92);
+		// The fade happens in the last bend, and is over exactly where the stem begins.
+		const [, stem] = threads[ACCENT].behind, foot = threads[ACCENT].tail.reduce((y, q) => Math.max(y, q[1]), 0);
+		const fade = phone.matches
+			? c.createLinearGradient(lerp(stem[0], W, 0.45), 0, stem[0], 0)
+			: c.createLinearGradient(stem[0] - (foot - stem[1]) * 0.9, foot, ...stem);
 		fade.addColorStop(0, tint(LINE, accent, ease((lines - 0.35) / 0.6)));
 		fade.addColorStop(1, held);
 
