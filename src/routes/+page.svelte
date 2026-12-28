@@ -7,6 +7,7 @@
 	import StuckDrawing from '#lib/StuckDrawing.svelte';
 	import FoldMark from '#lib/FoldMark.svelte';
 	import { createUntangle } from '#lib/untangle.js';
+	import { createStrands } from '#lib/strands.js';
 	import { clamp } from '#lib/logo.js';
 
 	let scrolled = $state(false);
@@ -27,6 +28,7 @@
 		untangle = createUntangle({ host: cover, canvas: coverCanvas, spot: coverSpot, copy: coverCopy });
 		return untangle.destroy;
 	});
+	$effect(() => createStrands([...document.querySelectorAll<HTMLElement>('.panel')]));
 
 	const steps = [
 		{
@@ -266,9 +268,6 @@
 	<section id="what-we-do" class="panel fold" aria-labelledby="what-title">
 		<div class="grid">
 			<h2 id="what-title" class="wide-title">Two ways we help.</h2>
-			<button type="button" class="hold" aria-pressed={held} aria-label="Pause the two drawings" onclick={() => (held = !held)}>
-				<svg viewBox="0 0 12 12" aria-hidden="true"><path d={held ? 'M2 0L12 6L2 12Z' : 'M1 0H4V12H1ZM8 0H11V12H8Z'} /></svg>
-			</button>
 			<div class="offers">
 				<div class="offer">
 					<JoinDrawing paused={held} />
@@ -289,6 +288,9 @@
 					</p>
 				</div>
 			</div>
+			<button type="button" class="hold" aria-pressed={held} aria-label="Pause the two drawings" onclick={() => (held = !held)}>
+				<svg viewBox="0 0 12 12" aria-hidden="true"><path d={held ? 'M2 0L12 6L2 12Z' : 'M1 0H4V12H1ZM8 0H11V12H8Z'} /></svg>
+			</button>
 		</div>
 	</section>
 
@@ -736,13 +738,10 @@
 		line-height: 1;
 		letter-spacing: -0.015em;
 	}
-	.wide-title {
-		grid-row: 1;
-	}
 	.hold {
-		grid-area: 1 / 12;
+		grid-column: 1 / -1;
 		justify-self: end;
-		align-self: end;
+		margin-top: calc(-1 * var(--space-lg));
 		width: 44px;
 		height: 44px;
 		padding: 16px;
