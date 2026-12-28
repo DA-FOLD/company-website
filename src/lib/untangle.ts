@@ -285,9 +285,9 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 		c.strokeStyle = LINE;
 		c.lineWidth = phone.matches ? 1.25 : 1.5;
 
-		// One thread is in the accent through the brain and the scramble. Pulled into the mark it turns teal, and what
-		// leads in fades to teal on the way there. It comes and goes with the lines.
-		const tamed = ease((t - PULL) / (SETTLE - PULL - 0.15)), held = tint(accent, LINE, tamed);
+		// One thread is in the accent from the edge of the page until it stands straight in the mark. Only then does it
+		// melt into teal, just before the lines close up. When the lines come back it fades out before the mark. It comes and goes with the lines.
+		const tamed = clamp((t - SETTLE + 0.05) / 0.65), held = tint(accent, LINE, tamed);
 		const [m, n] = phone.matches ? [0, y0 + 467 * s] : [x0 + 126 * s, 0];
 		const fade = c.createLinearGradient(m * 0.3, n * 0.3, m * 0.92, n * 0.92);
 		fade.addColorStop(0, tint(LINE, accent, ease((lines - 0.35) / 0.6)));
