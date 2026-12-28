@@ -185,7 +185,7 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 		const ground = y0 + 467 * s;
 		if (small) tangle = { x: W / 2, y: (b.top + ground) / 2, rx: W / 2 - 10, ry: (ground - b.top) / 2 };
 		else {
-			const rx = beside ? Math.min(W - stem + 30, stem - text.right - 12) : W / 2 - 20;
+			const rx = beside ? Math.min(W - stem + 30, stem - text.right - 36) : W / 2 - 20;
 			tangle = { x: beside ? stem : W / 2, y: (top + 12 + ground) / 2, rx, ry: (ground - top - 12) / 2 };
 		}
 

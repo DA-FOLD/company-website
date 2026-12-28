@@ -5,6 +5,7 @@
 	import DraftMark from '#lib/DraftMark.svelte';
 	import JoinDrawing from '#lib/JoinDrawing.svelte';
 	import StuckDrawing from '#lib/StuckDrawing.svelte';
+	import ExampleMap from '#lib/ExampleMap.svelte';
 	import FoldMark from '#lib/FoldMark.svelte';
 	import { createUntangle } from '#lib/untangle.js';
 	import { createStrands } from '#lib/strands.js';
@@ -83,6 +84,13 @@
 		const line = innerHeight * 0.62;
 		const tops = [...stepList.children].map((li) => li.getBoundingClientRect().top);
 		if (innerWidth <= 960) tops[0] -= innerHeight * 0.35; // stacked: ruled before the first step is read
+		else {
+			// The bar's links land here: the first step is still the one being read, and the next two make up for it.
+			const lands = tops[1] - document.getElementById('how-we-work')!.getBoundingClientRect().top + 72;
+			const late = Math.max(0, line + 56 - lands);
+			tops[1] += late;
+			tops[2] += late / 2;
+		}
 		tops.push(stepList.getBoundingClientRect().bottom - innerHeight * 0.2); // finished while the drawing is still pinned
 		const i = tops.findLastIndex((y) => y <= line);
 		if (i < 0) return 0;
@@ -108,7 +116,7 @@
 			answer: 'No. What we make is documented and explained, so your team owns it.'
 		},
 		{
-			ask: "What if we don't need software?",
+			ask: 'What if we don’t need software?',
 			answer: 'Then we will say so, and tell you what we would do instead.'
 		}
 	];
@@ -119,7 +127,7 @@
 	let thanks = $state<HTMLElement>();
 
 	let form = $state({ name: '', email: '', projectType: '', details: '', website: '' });
-	let touched = $state({ name: false, email: false, projectType: false });
+	let checked = $state(false); // an address was typed and left: only then can it be wrong before sending
 	let submitted = $state(false);
 
 	const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -131,10 +139,10 @@
 			: EMAIL_RE.test(form.email.trim())
 				? ''
 				: 'That email address looks incomplete. Check it and try again.',
-		projectType: form.projectType.trim() ? '' : 'A few words is enough, for example "stock and invoicing".'
+		projectType: form.projectType.trim() ? '' : 'A few words is enough, for example “stock and invoicing”.'
 	});
 
-	const show = (k: keyof typeof touched) => (touched[k] || submitted) && errors[k];
+	const show = (k: keyof typeof errors) => (submitted || (k === 'email' && checked && form.email.trim())) && errors[k];
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
@@ -176,7 +184,7 @@
 
 	function reset() {
 		form = { name: '', email: '', projectType: '', details: '', website: '' };
-		touched = { name: false, email: false, projectType: false };
+		checked = false;
 		submitted = false;
 		status = 'idle';
 	}
@@ -292,6 +300,7 @@
 						write it down, and tell you plainly what is worth fixing first. You keep the map, whether or
 						not we build anything. Sometimes the answer is not new software, and we will say so.
 					</p>
+					<p class="see"><a class="text-link" href="#map">See an example map</a></p>
 				</div>
 			</div>
 		</div>
@@ -318,7 +327,19 @@
 		</div>
 	</section>
 
-	<!-- Panel 4 -->
+	<!-- Panel 4: what the second step leaves behind -->
+	<section id="map" class="panel" aria-labelledby="map-title">
+		<div class="grid">
+			<h2 id="map-title" class="wide-title">The map you keep.</h2>
+			<p class="map-lede">
+				This is the kind of thing you have in your hands after the second step: how the work really runs,
+				where it gets stuck, and what we would do about it, in order.
+			</p>
+			<div class="map-place"><ExampleMap /></div>
+		</div>
+	</section>
+
+	<!-- Panel 5 -->
 	<section id="who" bind:this={who} class="panel fold back" aria-labelledby="who-title">
 		<div class="grid">
 			<h2 id="who-title" class="who-title">Small, on purpose.</h2>
@@ -334,7 +355,7 @@
 		</div>
 	</section>
 
-	<!-- Panel 5 -->
+	<!-- Panel 6 -->
 	<section id="questions" class="panel" aria-labelledby="questions-title">
 		<div class="grid">
 			<h2 id="questions-title" class="panel-title">Fair questions.</h2>
@@ -349,11 +370,11 @@
 		</div>
 	</section>
 
-	<!-- Panel 6: the back of the sheet -->
+	<!-- Panel 7: the back of the sheet -->
 	<section id="contact" bind:this={contact} class="panel fold back" aria-labelledby="contact-title">
 		<div class="grid">
 			<div class="contact-intro">
-				<h2 id="contact-title" class="panel-title">Tell us where it's tangled.</h2>
+				<h2 id="contact-title" class="panel-title">Tell us where it’s tangled.</h2>
 				<p>
 					Tell us what is slowing the work down. One of the founders will read it and reply personally to
 					arrange a first conversation. It costs nothing and commits you to nothing.
@@ -379,7 +400,6 @@
 									name="name"
 									autocomplete="name"
 									bind:value={form.name}
-									onblur={() => (touched.name = true)}
 									aria-invalid={show('name') ? 'true' : undefined}
 									aria-describedby={show('name') ? 'e-name' : undefined}
 								/>
@@ -393,7 +413,7 @@
 									type="email"
 									autocomplete="email"
 									bind:value={form.email}
-									onblur={() => (touched.email = true)}
+									onblur={() => (checked = !!form.email.trim())}
 									aria-invalid={show('email') ? 'true' : undefined}
 									aria-describedby={show('email') ? 'e-email' : undefined}
 								/>
@@ -407,7 +427,6 @@
 								name="projectType"
 								placeholder="e.g. stock, invoicing, reporting"
 								bind:value={form.projectType}
-								onblur={() => (touched.projectType = true)}
 								aria-invalid={show('projectType') ? 'true' : undefined}
 								aria-describedby={show('projectType') ? 'e-projectType' : undefined}
 							/>
@@ -861,6 +880,27 @@
 	/* the step being read */
 	.steps .now .step-n {
 		color: var(--fold-pink-deep);
+	}
+
+	/* ---------- the example map ---------- */
+	#map {
+		padding-bottom: max(156px, var(--space-panel) * 1.5); /* the strands come in under the sheet */
+	}
+	#map .grid {
+		row-gap: var(--space-lg);
+	}
+	.map-lede {
+		grid-column: 1 / -1;
+		max-width: 62ch;
+		font-size: 1.125rem;
+		color: var(--ink-muted);
+	}
+	.map-place {
+		grid-column: 1 / -1;
+		margin-top: var(--space-md);
+	}
+	.offer .see {
+		margin-top: var(--space-md);
 	}
 
 	/* ---------- who ---------- */

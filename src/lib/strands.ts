@@ -110,13 +110,12 @@ export function createStrands(panels: HTMLElement[]) {
 
 	function measure() {
 		const get = (s: string) => document.querySelector(s)!;
-		const steps = [...document.querySelectorAll('.steps li')];
 		return {
 			sheets: panels.map(box),
 			whatTitle: words(get('#what-title')),
 			stuck: box(get('.stuck')),
 			offers: box(get('.offers')),
-			steps: steps.map((li) => ({ all: box(li), text: words(li.lastElementChild!) })),
+			map: box(get('.map-sheet')),
 			whoTitle: words(get('#who-title')),
 			whoCopy: box(get('.who-copy')),
 			askTitle: words(get('#questions-title')),
@@ -193,11 +192,11 @@ export function createStrands(panels: HTMLElement[]) {
 	}
 
 	function wide(p: Page, W: number): Line[] {
-		const [, what, how, , ask, contact] = p.sheets;
+		const [, what, , map, , ask, contact] = p.sheets;
 		const full = Math.min(30, W * 0.0185);
 		const middle = (p.whoTitle.right + p.whoCopy.left) / 2;
 		const open = Math.min(full * 1.4, (p.whoCopy.left - p.whoTitle.right) / 8.5);
-		const under = (p.steps[3].text.bottom + how.bottom) / 2 + 10, over = (ask.top + p.asks.top) / 2;
+		const under = (p.map.bottom + map.bottom) / 2 + 10, over = (ask.top + p.asks.top) / 2;
 		return [
 			tuck(p.whatTitle.right + 80, what.top, p.stuck.top - 48, 24),
 			ribbon([
@@ -212,10 +211,10 @@ export function createStrands(panels: HTMLElement[]) {
 		];
 	}
 
-	/** One column: the room is beside the headings, and under the last step. */
+	/** One column: the room is beside the headings, and under the example map. */
 	function narrow(p: Page, W: number): Line[] {
-		const [, what, how] = p.sheets;
-		const under = (p.steps[3].text.bottom + how.bottom) / 2, room = W - p.whoTitle.right;
+		const [, what, , map] = p.sheets;
+		const under = (p.map.bottom + map.bottom) / 2, room = W - p.whoTitle.right;
 		const open = Math.min(22, room / 9), bay = p.whoTitle.right + room * 0.5, r = clamp(W / 800) * 90 + 50;
 		return [
 			tuck(p.whatTitle.right + 16, what.top, p.offers.top - 20, 18),
