@@ -14,12 +14,12 @@ type Way = { x: number; y: number; r: number; gap: number };
 type Line = { xs: number[]; ys: number[]; gaps: number[] };
 type Piece = { path: SVGPathElement; sweep: number; k: number; first: number; long: number[]; shown: string };
 /** One bundle: how many samples long, and the scroll positions between which it runs in, and out. */
-type Sweep = { total: number; in: Pt; out: Pt; head: number; tail: number };
+type Sweep = { total: number; least: number; in: Pt; out: Pt; head: number; tail: number };
 
 const COUNT = 7;
 const MID = (COUNT - 1) / 2;
 const STEP = 6; // px between samples
-const PINK = 4; // the strand that turns pink on "Small, on purpose."
+const PINK = 4; // one strand is pink, from end to end, in every sweep
 const NS = 'http://www.w3.org/2000/svg';
 
 /** Straight lines with rounded corners, sampled evenly. */
@@ -123,7 +123,6 @@ export function createStrands(panels: HTMLElement[]) {
 			asks: box(get('.questions')),
 			intro: words(get('.contact-intro')),
 			form: box(get('.contact-form')),
-			send: box(document.querySelector('.contact-form .btn') ?? get('.contact-form')),
 			copy: panels.flatMap((panel, i) =>
 				[...panel.querySelectorAll('h1, h2, h3, p, .foot li, .text-link')]
 					.filter((el) => !el.closest('.trap'))
@@ -156,6 +155,26 @@ export function createStrands(panels: HTMLElement[]) {
 		return { xs, ys, gaps: xs.map(() => gap) };
 	}
 
+	/** In from the right in one pass, round a quarter turn, and away under the sheet above. */
+	function tuck(nose: number, crease: number, floor: number, most: number): Line {
+		const W = document.documentElement.clientWidth, h = floor - crease, gap = Math.min(most, h / 13);
+		const r = h - MID * gap, y = floor - MID * gap, cx = nose + MID * gap + r, step = Math.max(2, r / 24);
+		const xs: number[] = [], ys: number[] = [], long = Math.max(0, W + 160 - cx), legs = Math.ceil(long / step);
+		const turn = Math.round((r * Math.PI) / 2 / step), over = Math.ceil(30 / step);
+		for (let i = legs; i > 0; i--) {
+			const x = (long * i) / legs;
+			xs.push(cx + x);
+			ys.push(y - h * 0.07 * (1 - Math.cos((x / Math.max(W - cx, 200)) * Math.PI * 1.4)));
+		}
+		for (let i = 0; i <= turn; i++) {
+			const t = ((i / turn) * Math.PI) / 2;
+			xs.push(cx - r * Math.sin(t));
+			ys.push(crease + r * Math.cos(t));
+		}
+		for (let i = 1; i <= over; i++) xs.push(cx - r), ys.push(crease - i * step);
+		return { xs, ys, gaps: xs.map(() => gap) };
+	}
+
 	/** A longer sweep through the given corners, eased so no curve starts with a jolt. */
 	function ribbon(ways: Way[]): Line {
 		const W = document.documentElement.clientWidth, { pts, gaps } = route(ways);
@@ -180,7 +199,7 @@ export function createStrands(panels: HTMLElement[]) {
 		const open = Math.min(full * 1.4, (p.whoCopy.left - p.whoTitle.right) / 8.5);
 		const under = (p.steps[3].text.bottom + how.bottom) / 2 + 10, over = (ask.top + p.asks.top) / 2;
 		return [
-			hook(1, p.whatTitle.right + 90, what.top + 26, p.stuck.top - 30, 26),
+			tuck(p.whatTitle.right + 80, what.top, p.stuck.top - 48, 24),
 			ribbon([
 				{ x: W + 160, y: under - 50, r: 0, gap: full * 0.6 },
 				{ x: W * 0.8, y: under - 10, r: 500, gap: full * 0.7 },
@@ -193,20 +212,19 @@ export function createStrands(panels: HTMLElement[]) {
 		];
 	}
 
-	/** One column: the room is beside the headings, under the last step and beside the button. */
+	/** One column: the room is beside the headings, and under the last step. */
 	function narrow(p: Page, W: number): Line[] {
-		const [, what, how, , , contact] = p.sheets;
+		const [, what, how] = p.sheets;
 		const under = (p.steps[3].text.bottom + how.bottom) / 2, room = W - p.whoTitle.right;
 		const open = Math.min(22, room / 9), bay = p.whoTitle.right + room * 0.5, r = clamp(W / 800) * 90 + 50;
 		return [
-			hook(1, p.whatTitle.right + 16, what.top + 14, p.offers.top - 22, 16),
+			tuck(p.whatTitle.right + 16, what.top, p.offers.top - 20, 18),
 			ribbon([
 				{ x: W + 120, y: under - 14, r: 0, gap: open * 0.7 },
 				{ x: bay, y: under, r, gap: open },
 				{ x: bay, y: p.whoTitle.bottom - 14, r, gap: open },
 				{ x: W + 120, y: p.whoTitle.bottom - 4, r: 0, gap: open * 0.7 }
-			]),
-			hook(1, p.send.right + 22, p.send.top - 26, contact.bottom - 10, 16)
+			])
 		];
 	}
 
@@ -220,12 +238,12 @@ export function createStrands(panels: HTMLElement[]) {
 		});
 		const old = sweeps;
 		sweeps = (W > 960 ? wide : narrow)(p, W).map((line, s) => {
-			const { total, top, bottom } = lay(p, line, s);
-			// It rushes in while its place comes up the window, and leaves as that place nears the bar.
+			const { total, long, top, bottom } = lay(p, line, s);
+			// It is drawn slowly while its place comes up the window, and leaves as that place nears the bar.
 			const middle = (top + bottom) / 2, tall = bottom - top > H * 0.6;
-			const start = (tall ? top + 60 : middle) - H * 0.86, end = Math.max(start + H * 0.38, bottom - H * 0.74);
-			const away = Math.max(end + H * 0.08, (tall ? top + (bottom - top) * 0.4 : middle) - H * 0.34);
-			return { total, in: [start, end], out: [away, Math.max(away + H * 0.38, bottom - H * 0.12)], head: old[s]?.head ?? NaN, tail: old[s]?.tail ?? NaN };
+			const start = (tall ? top + 60 : middle) - H * 0.96, end = Math.max(start + H * 0.6, bottom - H * 0.62);
+			const away = Math.max(end + H * 0.06, (tall ? top + (bottom - top) * 0.4 : middle) - H * 0.28);
+			return { total, least: Math.max(1300, long / 1.05), in: [start, end], out: [away, Math.max(away + H * 0.38, bottom - H * 0.12)], head: old[s]?.head ?? NaN, tail: old[s]?.tail ?? NaN };
 		});
 		draw();
 	}
@@ -241,6 +259,7 @@ export function createStrands(panels: HTMLElement[]) {
 		);
 
 		layers.forEach((layer, i) => {
+			if (!i) return; // the cover keeps its own lines
 			const sheet = p.sheets[i], t = sheet.top;
 			strands.forEach((line, k) => {
 				const inside = (q: Pt) => q[1] > t - 12 && q[1] < sheet.bottom + 12;
@@ -266,14 +285,13 @@ export function createStrands(panels: HTMLElement[]) {
 				layer.box.append(veil);
 			}
 		});
-		return { total: n - 1, top: Math.min(...ys), bottom: Math.max(...ys) };
+		return { total: n - 1, long: xs.slice(1).reduce((sum, x, i) => sum + Math.hypot(x - xs[i], ys[i + 1] - ys[i]), 0), top: Math.min(...ys), bottom: Math.max(...ys) };
 	}
 
 	const LAG = 9; // samples between one tip and the next, so they do not all arrive at once
-	const slow = (x: number) => 1 - (1 - clamp(x)) ** 1.7;
 	function target(w: Sweep): Pt {
 		const far = w.total + LAG * COUNT, part = ([a, b]: Pt) => (scrollY - a) / (b - a);
-		return still ? [far, 0] : [far * slow(part(w.in)), far * (1 - slow(1 - part(w.out)))];
+		return still ? [far, 0] : [far * clamp(part(w.in)), far * clamp(part(w.out))];
 	}
 
 	function draw() {
@@ -296,14 +314,19 @@ export function createStrands(panels: HTMLElement[]) {
 
 	function frame(now: number) {
 		raf = 0;
-		const ease = 1 - Math.exp(-Math.min(50, now - last) / 150);
+		const dt = Math.min(50, now - last), ease = 1 - Math.exp(-dt / 220);
+		const near = (v: number, to: number, most: number) =>
+			Math.abs(to - v) < 0.05 ? to : v + Math.max(-most, Math.min(most, (to - v) * ease));
 		last = now;
 		let moving = false;
 		for (const w of sweeps) {
-			const [head, tail] = target(w);
-			w.head = Math.abs(head - w.head) < 0.05 ? head : lerp(w.head, head, ease);
-			w.tail = Math.abs(tail - w.tail) < 0.05 ? tail : lerp(w.tail, tail, ease);
-			moving ||= w.head !== head || w.tail !== tail;
+			const [head, leave] = target(w);
+			const whole = w.head > w.total + LAG * COUNT - 1; // it never leaves half drawn
+			const tail = whole ? leave : Math.min(leave, w.tail);
+			const most = ((w.total + LAG * COUNT) * dt) / w.least; // however hard the page is flicked
+			w.head = near(w.head, head, most);
+			w.tail = near(w.tail, tail, most);
+			moving ||= w.head !== head || w.tail !== leave;
 		}
 		draw();
 		if (moving) raf = requestAnimationFrame(frame);
