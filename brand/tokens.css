@@ -3,8 +3,13 @@
   --fold-teal: #137395;
   --fold-teal-light: #34a7ac; /* only on --fold-ink */
   --fold-ink: #06242f;
-  --fold-pink: #f27ba5; /* the accent, only on --fold-ink */
-  --fold-pink-deep: #b8295e; /* the accent, only on --paper */
+  /* the accent: what runs straight */
+  --fold-green: #b2d458; /* only on --fold-ink */
+  --fold-green-line: #6e9a26; /* lines on --paper, never text */
+  --fold-green-deep: #446c16; /* text on --paper */
+  /* what is tangled or stuck, and nothing else */
+  --fold-pink: #f27ba5; /* only on --fold-ink */
+  --fold-pink-deep: #b8295e; /* only on --paper */
   --paper: #f4f2ec;
   --paper-shade: #e9e6dd;
   --crease: #d9d6cc;

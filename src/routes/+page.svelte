@@ -696,7 +696,7 @@
 	}
 	h1 em {
 		font-style: italic;
-		color: var(--fold-pink);
+		color: var(--fold-green);
 	}
 	.in-short {
 		display: none;
@@ -879,7 +879,7 @@
 	}
 	/* the step being read */
 	.steps .now .step-n {
-		color: var(--fold-pink-deep);
+		color: var(--fold-green-deep);
 	}
 
 	/* ---------- the example map ---------- */
@@ -1077,7 +1077,7 @@
 		color: var(--paper);
 	}
 	.sign-off em {
-		color: var(--fold-pink);
+		color: var(--fold-green);
 		display: block;
 	}
 	.foot ul {

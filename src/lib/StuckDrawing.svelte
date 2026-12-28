@@ -70,7 +70,7 @@
 		</g>
 		<circle class="found" cx="290" cy="93" r={9.5 * (1 - open)} />
 		<text class="stuck-word" x="290" y="182" text-anchor="middle" opacity={clamp(1 - open * 2)}>stuck here</text>
-		<text x="290" y="182" text-anchor="middle" opacity={clamp(open * 2 - 1)}>running again</text>
+		<text class="runs" x="290" y="182" text-anchor="middle" opacity={clamp(open * 2 - 1)}>running again</text>
 	</svg>
 </button>
 
@@ -116,6 +116,9 @@
 	text {
 		font: 500 18px var(--font-body);
 		fill: var(--ink-muted);
+	}
+	.runs {
+		fill: var(--fold-green-deep);
 	}
 	.stuck-word {
 		fill: var(--fold-pink-deep);

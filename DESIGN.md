@@ -5,6 +5,9 @@ colors:
   fold-teal: "#137395"
   fold-teal-light: "#34A7AC"
   fold-ink: "#06242F"
+  fold-green: "#B2D458"
+  fold-green-line: "#6E9A26"
+  fold-green-deep: "#446C16"
   fold-pink: "#F27BA5"
   fold-pink-deep: "#B8295E"
   paper: "#F4F2EC"
@@ -103,7 +106,7 @@ Key characteristics:
 
 ## Colors
 
-All colors come from the logo (`brand/dafold-logo.svg`), plus one pink accent chosen by the founders. The palette is deliberately small.
+All colors come from the logo (`brand/dafold-logo.svg`), plus a green and a pink chosen by the founders, each with one job. The palette is deliberately small.
 
 ### Primary
 - **Fold Teal** `#137395`: the ink. Used for primary actions, links, panel numbers and key words. It passes WCAG AA as text on paper (about 4.8:1).
@@ -112,8 +115,12 @@ All colors come from the logo (`brand/dafold-logo.svg`), plus one pink accent ch
 - **Fold Teal Light** `#34A7AC`: the lit side of the fold. Use it **only on `fold-ink`** (about 5.6:1) for actions and highlights. Never put it on paper as text, where contrast is only about 2.6:1.
 
 ### Accent
-- **Fold Pink** `#F27BA5`: only on `fold-ink` (about 6.3:1). The word "unfolded." on the cover and in the footer. The one pink strand keeps this pink on every sheet, paper too, because it is a drawing and not text.
-- **Fold Pink Deep** `#B8295E`: the same pink for `paper` (about 5.3:1). The number of the step being read, and the stuck point in the consulting drawing.
+Pink is where work is stuck, green is where it runs straight, and neither is ever decoration.
+- **Fold Green** `#B2D458`: only on `fold-ink` (about 9.6:1). The word "unfolded." and the accent strand on ink.
+- **Fold Green Line** `#6E9A26`: the accent strand on `paper` (3:1). Lines of 2px or more, never text.
+- **Fold Green Deep** `#446C16`: green text on `paper` (about 5.5:1). The number of the step being read, "running again", and the way round the fault on the example map.
+- **Fold Pink** `#F27BA5`: only on `fold-ink` (about 6.3:1). The accent strand while it is in the brain and the scramble.
+- **Fold Pink Deep** `#B8295E`: on `paper` (about 5.3:1). The stuck points in the consulting drawing and the example map. Words always say "stuck" too, because not everyone can tell pink from green.
 
 ### Neutral
 - **Fold Ink** `#06242F`: body text on paper, and the ground of the back panel and footer.
@@ -123,8 +130,8 @@ All colors come from the logo (`brand/dafold-logo.svg`), plus one pink accent ch
 - **Ink Muted** `#4A5A60`: secondary text on paper (about 6.4:1).
 
 ### Named Rules
-- **The Pink Rule.** One pink moment per screen at most, and it means "look here", never "click here": not on buttons, links, form fields, errors, the logo, or backgrounds, and never directly against teal.
-- **The Logo Rule.** Apart from the pink accent, no color enters the site that isn't in the logo or derived from paper. No purple, no gradients across sections, no status rainbow.
+- **The Stuck and Straight Rule.** Pink only marks what is tangled or stuck, green only what runs straight. Neither goes on buttons, links, form fields, errors, the logo or backgrounds.
+- **The Logo Rule.** Apart from the green and the pink, no color enters the site that isn't in the logo or derived from paper. No purple, no gradients across sections, no status rainbow.
 - **The Lit-Side Rule.** `fold-teal-light` lives only on `fold-ink`.
 - **The Gradient Rule.** The teal gradient from `#34A7AC` to `#137395` belongs to the logo mark alone and is never used as a background.
 
@@ -153,12 +160,12 @@ Provisional until the brand typography rule is supplied.
 - Content sits on a 12-column grid with generous left alignment. Text never centers across the full width.
 - The **Cover** is on `fold-ink`, like the contact panel, so the page opens and closes on the back of the sheet. Seven lines flow in under the words, climb through the stem of a brain and draw it. The brain gets scrambled, then the lines pull straight along the mark. All of them keep the curve and stop at the stem, so the lines that lead in run straight through it. Those lines then flow into the mark, the outer edge closes the silhouette, and the mark becomes the still, solid logo with nothing attached. It plays once, in under five seconds. Clicking the mark switches between solid and drawn with its lines. There is no glow and no hover effect.
 - On **phones** the same lines fall down the right margin, turn under the drawing and rise into it. The order is headline, button, drawing, words, so the drawing is on the first screen.
-- **How we work** drafts the mark beside the four steps as the reader scrolls: Listen rules the guides, Map draws the outline, Build fills it, Hand over finishes it. The number of the step being read is pink. Below 960px the drawing stays pinned under the bar while the steps pass beneath it. The panel has no fold effect, so only one thing moves at a time.
+- **How we work** drafts the mark beside the four steps as the reader scrolls: Listen rules the guides, Map draws the outline, Build fills it, Hand over finishes it. The number of the step being read is green. Below 960px the drawing stays pinned under the bar while the steps pass beneath it. The panel has no fold effect, so only one thing moves at a time.
 - **What we do** gives each offer one small line drawing in the same hand, and both run in a loop while they are on screen. Three systems join into one line, and news entered in one reaches the others, each taking its turn; pressing a name sends it from there. Work runs along a process and crowds where the line is knotted, then the knot opens and it runs evenly; pressing the drawing opens or ties it. A small "Pause" at the foot of the first drawing stops both. They illustrate the idea and never stand in for client work.
-- **The map you keep** shows what the second step leaves behind: one order, from email to invoice, on one ruled sheet. The process is a teal line with six stops, a pink knot where orders pile up, a dashed line for the fix, and three notes: fix first, then, leave alone. It lies down on wide screens and stands up below 960px, and nothing on it moves. It always says "An example we made up, not a client" on the sheet itself. It carries no figures.
+- **The map you keep** shows what the second step leaves behind: one order, from email to invoice, on one ruled sheet. The process is a teal line with six stops, a pink knot where orders pile up, a dashed green line for the fix, and three notes: fix first, then, leave alone. It lies down on wide screens and stands up below 960px, and nothing on it moves. It always says "An example we made up, not a client" on the sheet itself. It carries no figures.
 - **Strands from the sides.** After the cover, the seven lines come back as separate surprises with calm between them. First, beside "Two ways we help.": one open curve that runs down from under the cover and away to the right. Second, the big one: in from the right under the example map, round "Small, on purpose." and out to the right above "Fair questions." Third, wide screens only: in from the left beside the form, round, and back. They are never one line down the whole page, never touch the cover or the footer mark, and always pass under the words. They follow scrolling in both directions and stop where the reader stops, never leave before they are fully drawn, and take between one and a half and three seconds at the least. One strand is `--strand-accent` from end to end and never changes at a crease. Reduced motion shows them in place.
-- **The same strand on the cover.** One thread of the hero drawing wears `--strand-accent` through the brain, the scramble and the pull into the mark, and melts into teal once it stands straight, just before the lines close up. The solid mark is never pink; when a click brings the lines back, the one that leads in stays in the accent up to the last bend and fades to teal where the stem begins.
-- **The icon** (tabs, search results, home screens) is the mark on a square of fold ink, so it holds its own at 16px. All sizes in `static/` are made from `brand/dafold-logo.svg`. `--strand-accent` in `src/app.css` is the one place that sets the colour.
+- **The same strand on the cover.** One thread of the hero drawing comes in green, turns pink where it leaves the stem for the brain, and stays pink through the scramble. As it is pulled straight the green runs up it from the stem to the tip, never recolouring all at once. It melts into teal once it stands straight, just before the lines close up. The solid mark is only ever teal; when a click brings the lines back, the one that leads in is green up to the last bend and fades to teal where the stem begins. `--strand-accent` and `--strand-tangled` in `src/app.css` set the two colours.
+- **The icon** (tabs, search results, home screens) is the mark on a square of fold ink, so it holds its own at 16px. All sizes in `static/` are made from `brand/dafold-logo.svg`.
 - On phones the bar shows its button only after the cover's own button has left the screen.
 - The **Footer** mirrors the cover. A little cube rolls along the ribbon of the mark at the mark's own angle, unfolding it tile by tile in one unbroken trip, settles into the last gap, rests, and rolls back to fold it all up again. It is a nod to the start-up screens of old games consoles; it borrows no logo, colour or sound from them. It only runs on screen, and pressing it holds it still.
 - Each crease carries printer's fold marks: short 14px ticks at both page edges. There are no panel numbers. The only numerals are the four steps of "How a project unfolds", where the order matters.

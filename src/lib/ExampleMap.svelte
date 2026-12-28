@@ -53,9 +53,9 @@
 	</ol>
 
 	<dl>
-		{#each advice as a (a.when)}
+		{#each advice as a, i (a.when)}
 			<div>
-				<dt>{a.when}</dt>
+				<dt class:first={!i}>{a.when}</dt>
 				<dd>{a.what}</dd>
 			</div>
 		{/each}
@@ -96,8 +96,9 @@
 		stroke-linejoin: round;
 		vector-effect: non-scaling-stroke;
 	}
+	/* the fault is pink, so the way round it is green */
 	.detour {
-		stroke: var(--fold-teal);
+		stroke: var(--fold-green-deep);
 		stroke-width: 2;
 		stroke-dasharray: 7 7;
 	}
@@ -121,7 +122,7 @@
 	}
 	text {
 		font: 500 18px var(--font-body);
-		fill: var(--fold-teal);
+		fill: var(--fold-green-deep);
 	}
 	ol {
 		display: grid;
@@ -166,6 +167,9 @@
 	dt {
 		margin-bottom: var(--space-sm);
 		font: 400 1.625rem/1.15 var(--font-display);
+	}
+	.first {
+		color: var(--fold-green-deep);
 	}
 	dd {
 		max-width: 44ch;

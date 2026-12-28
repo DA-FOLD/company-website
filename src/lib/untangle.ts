@@ -22,11 +22,13 @@ type Thread = {
 	lobe: Pt[];
 	bar: Pt[];
 	phase: number;
+	/** How far up `brain` the straight stem reaches, as a fraction. */
+	rise: number;
 };
 
 const LINE = '#34A7AC';
 const COUNT = 7;
-const ACCENT = 4; // this thread wears --strand-accent, but never on the mark itself
+const ACCENT = 4; // this thread wears --strand-tangled in the tangle and --strand-accent where it runs straight, never on the solid mark
 const TAIL = 120; // points
 // Seconds. The whole thing stays under five, so it needs no pause button.
 const DRAW = 0.65; // the lines reach the brain
@@ -141,8 +143,11 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 	let tangle = { x: 0, y: 0, rx: 0, ry: 0 };
 	let threads: Thread[] = [];
 	let start = Infinity, raf = 0, last = 0;
-	const own = getComputedStyle(host).getPropertyValue('--strand-accent').trim();
-	const accent = /^#[0-9a-f]{6}$/i.test(own) ? own : LINE;
+	const colour = (name: string) => {
+		const own = getComputedStyle(host).getPropertyValue(name).trim();
+		return /^#[0-9a-f]{6}$/i.test(own) ? own : LINE;
+	};
+	const accent = colour('--strand-accent'), tangled = colour('--strand-tangled');
 	let lines = calm ? 0 : 1, want = 0; // 1 is the drawn mark with its lines, 0 the solid one
 
 	const rel = (el: HTMLElement) => {
@@ -211,6 +216,7 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 
 			const row = brains[flip ? COUNT - 1 - i : i].map(inBrain);
 			const brain = evenly([end, ...row], row.length + 40);
+			const leaves = brain.findIndex((q) => Math.abs(q[0] - x) > gap * 0.7);
 			const edges = ribbon(t);
 			const { line: to, sharp } = cornered(edges.line.map(place), brain.length);
 			const y = lerp(248.75, 311.25, t), slope = lerp(-53.75 / 136.875, -50 / 119.375, t);
@@ -224,7 +230,8 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 				sharp,
 				lobe: evenly([lobe[0], ...curve(lobe, 24)].map(inBrain), 30),
 				bar: evenly([place([177.514, y]), place(barEnd(y, slope))], 30),
-				phase: i * 2.4 + 0.6
+				phase: i * 2.4 + 0.6,
+				rise: Math.max(3, leaves) / (brain.length - 1)
 			});
 		}
 	}
@@ -239,18 +246,33 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 		];
 	}
 
-	/** A soft curve through the points. `round` 0 makes the thread's true corners crisp. */
-	function trace(p: Pt[], sharp?: Set<number>, round = 1) {
+	/** A soft curve through the points, or the stretch between two of them. `round` 0 makes the true corners crisp. */
+	function trace(p: Pt[], sharp?: Set<number>, round = 1, a = 0, b = p.length - 1) {
 		if (p.length < 2) return;
 		c.beginPath();
-		c.moveTo(...p[0]);
-		for (let i = 1; i < p.length - 1; i++) {
+		c.moveTo(...(a ? mix(p[a], p[a + 1], 0.5) : p[0]));
+		for (let i = a + 1; i <= Math.min(b, p.length - 2); i++) {
 			const k = sharp?.has(i) ? 0.5 * round : 0.5;
 			c.lineTo(...mix(p[i], p[i - 1], k));
 			c.quadraticCurveTo(p[i][0], p[i][1], ...mix(p[i], p[i + 1], k));
 		}
-		c.lineTo(...p[p.length - 1]);
+		c.lineTo(...(b < p.length - 1 ? mix(p[b], p[b + 1], 0.5) : p[p.length - 1]));
 		c.stroke();
+	}
+
+	/** Trace a thread that is freed up to `front` (a fraction of its `full` points) and still tangled beyond it. */
+	function streak(p: Pt[], full: number, front: number, soft: number, sharp?: Set<number>, round = 1) {
+		const end = p.length - 1, at = (u: number) => Math.round(clamp(u) * (full - 1));
+		const from = Math.min(end, at(front - soft)), to = Math.min(end, at(front));
+		const step = Math.max(1, Math.ceil((to - from) / 16));
+		const piece = (a: number, b: number, free: number) => {
+			if (b <= a) return;
+			c.strokeStyle = tint(tangled, accent, free);
+			trace(p, sharp, round, a, b);
+		};
+		piece(0, from, 1);
+		for (let a = from; a < to; a += step) piece(a, Math.min(to, a + step), clamp((front - (a + step / 2) / (full - 1)) / soft));
+		piece(to, end, 0);
 	}
 
 	/** The stretch of a line between two fractions of it. */
@@ -285,9 +307,10 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 		c.strokeStyle = LINE;
 		c.lineWidth = phone.matches ? 1.25 : 1.5;
 
-		// One thread is in the accent from the edge of the page until it stands straight in the mark. Only then does it
-		// melt into teal, just before the lines close up. When the lines come back it fades out at the stem. It comes and goes with the lines.
-		const tamed = clamp((t - SETTLE + 0.05) / 0.65), held = tint(accent, LINE, tamed);
+		// One thread comes in straight and in the accent, and takes the colour of the tangle where it leaves the stem. As it
+		// is pulled straight the accent runs up it. Only then does it melt into teal, just before the lines close up. When the lines come back it fades out at the stem. It comes and goes with the lines.
+		const tamed = clamp((t - SETTLE + 0.05) / 0.65), freed = ease((t - PULL - 0.35) / 0.7);
+		const held = tint(accent, LINE, tamed);
 		// The fade happens in the last bend, and is over exactly where the stem begins.
 		const [, stem] = threads[ACCENT].behind, foot = threads[ACCENT].tail.reduce((y, q) => Math.max(y, q[1]), 0);
 		const fade = phone.matches
@@ -339,7 +362,10 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 					return mix(from, q, tidy);
 				});
 				const drawn = (t - DRAW - i * 0.02) / (DRAWN - DRAW - 0.12);
-				if (drawn > 0) trace(part(line, 1 - (1 - clamp(drawn)) ** 1.6), th.sharp, crisp);
+				const shown = drawn > 0 ? part(line, 1 - (1 - clamp(drawn)) ** 1.6) : [];
+				const turning = i === ACCENT && freed < 1;
+				if (turning) streak(shown, line.length, lerp(th.rise, 1.15, freed), lerp(th.rise * 0.6, 0.15, clamp(freed * 4)), th.sharp, crisp);
+				else trace(shown, th.sharp, crisp);
 				const close = i === COUNT - 1 ? ease((gone - 0.6) / 0.4) : fat;
 				if (close) trace(part(th.rest, close));
 				if (fat) trace(th.behind);
@@ -358,7 +384,8 @@ export function createUntangle({ host, canvas, spot, copy }: Options) {
 					const [a, b] = [bar[0], bar[bar.length - 1]]; // the clip trims the overshoot
 					bar.push(mix(a, b, 1 + (fat * gap * 1.5) / Math.hypot(b[0] - a[0], b[1] - a[1])));
 				}
-				trace(part(bar, grown));
+				if (turning) streak(part(bar, grown), bar.length, lerp(0, 1.4, freed), 0.4);
+				else trace(part(bar, grown));
 			});
 			c.restore();
 		}

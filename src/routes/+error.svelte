@@ -39,7 +39,7 @@
 	}
 	em {
 		display: block;
-		color: var(--fold-pink);
+		color: var(--fold-green);
 	}
 	.home {
 		padding: 17px 26px;

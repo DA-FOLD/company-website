@@ -81,11 +81,17 @@ p {
 .panel {
 	isolation: isolate; /* the strands lie on the sheet, under its words */
 	--strand: var(--fold-teal);
-	--strand-accent: var(--fold-pink); /* the one place that sets it */
+	/* the one place that sets the colour of the accent strand; .back below for the ink sheets */
+	--strand-accent: var(--fold-green-line);
+	--strand-tangled: var(--fold-pink); /* the same strand while it is in a tangle */
 	--sheet: var(--paper);
+}
+.panel.cover {
+	--strand-accent: var(--fold-green);
 }
 .panel.back {
 	--strand: var(--fold-teal-light);
+	--strand-accent: var(--fold-green);
 	--sheet: var(--fold-ink);
 }
 .strands {
@@ -104,10 +110,9 @@ p {
 	stroke: var(--strand);
 	stroke-width: 1.5;
 }
-/* the same pink on every sheet, so the strand reads as one unbroken thread */
 .strands .one {
 	stroke: var(--strand-accent);
-	stroke-width: 2; /* pink is lighter than teal on paper: this evens them out */
+	stroke-width: 2; /* lighter than teal on paper: this evens them out */
 }
 .strands i {
 	position: absolute;
