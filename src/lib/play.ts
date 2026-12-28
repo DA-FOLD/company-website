@@ -1,28 +1,23 @@
-/** Run `fn` once, when nearly all of `el` is on screen. */
-export function whenSeen(el: Element, fn: () => void) {
+/** Call `step` with the milliseconds since the last frame, for as long as `el` is on screen. Returns a way to stop. */
+export function whileSeen(el: Element, step: (ms: number) => void) {
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+	let raf = 0, last = NaN;
+	const tick = (now: number) => {
+		step(Number.isNaN(last) ? 0 : Math.min(50, Math.max(0, now - last)));
+		last = now;
+		raf = requestAnimationFrame(tick);
+	};
 	const io = new IntersectionObserver(
 		([e]) => {
-			if (!e.isIntersecting) return;
-			io.disconnect();
-			fn();
+			cancelAnimationFrame(raf);
+			last = NaN;
+			if (e.isIntersecting) raf = requestAnimationFrame(tick);
 		},
-		{ threshold: 0.8, rootMargin: '0px 0px -12% 0px' }
+		{ threshold: 0.4 }
 	);
 	io.observe(el);
-	return () => io.disconnect();
-}
-
-/** Call `set` with the milliseconds gone, from `from` to `to`. Returns a way to stop. */
-export function play(from: number, to: number, set: (ms: number) => void) {
-	let raf = 0, start = NaN;
-	const tick = (now: number) => {
-		if (Number.isNaN(start)) start = now;
-		const ms = Math.min(to, from + Math.max(0, now - start));
-		set(ms);
-		if (ms < to) raf = requestAnimationFrame(tick);
+	return () => {
+		io.disconnect();
+		cancelAnimationFrame(raf);
 	};
-	raf = requestAnimationFrame(tick);
-	return () => cancelAnimationFrame(raf);
 }
-
-export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

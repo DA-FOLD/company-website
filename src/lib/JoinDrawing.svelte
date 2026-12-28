@@ -1,52 +1,57 @@
 <script lang="ts">
 	import { clamp, ease, lerp } from './logo';
-	import { calm, play, whenSeen } from './play';
+	import { whileSeen } from './play';
 
 	/**
-	 * Three systems drawn into one line. Enter something in any of them and the others know.
-	 * An illustration of the idea, not of anyone's project.
+	 * Three systems drawn into one line. Something is entered in one of them and the others know, over and over,
+	 * each taking its turn. Pressing a name sends the news from there. An illustration, not anyone's project.
 	 */
+	let { paused = false }: { paused?: boolean } = $props();
+
 	const NAMES = ['Orders', 'Stock', 'Invoices'];
 	const ROWS = [35, 95, 155];
 	const JOINED = [89, 95, 101];
-	const DONE = 2000; // ms: bend until 700, then the news travels in, and out again from 1300
-	const NEWS = 700;
+	const BEND = 900; // ms, the first time only
+	const TURN = 2600; // one round of news
 
 	let box: HTMLElement;
-	let ms = $state(DONE);
+	let bent = $state(BEND);
+	let ms = $state(TURN); // into this round; finished without JavaScript or with reduced motion
 	let from = $state(0);
 	let ready = $state(false);
-	let stop = () => {};
 
 	const span = (a: number, b: number) => clamp((ms - a) / (b - a));
-	const bend = $derived(1 - (1 - span(0, 700)) ** 3);
-	const node = $derived(ease(span(500, 700)) * (1 + 0.35 * Math.sin(Math.PI * span(1180, 1400))));
-	const going = $derived(span(NEWS, 1200));
-	const back = $derived(span(1300, 1800));
+	const bend = $derived(1 - (1 - clamp(bent / 700)) ** 3);
+	const node = $derived(ease(clamp((bent - 500) / 300)) * (1 + 0.35 * Math.sin(Math.PI * span(680, 960))));
+	const going = $derived(span(0, 720));
+	const back = $derived(span(820, 1540));
 
 	const wire = (i: number, b = 1, end = 'H470') => {
 		const y = lerp(ROWS[i], JOINED[i], b);
-		return `M96 ${ROWS[i]}H210C${275} ${ROWS[i]} 265 ${y} 330 ${y}${end}`;
+		return `M96 ${ROWS[i]}H210C275 ${ROWS[i]} 265 ${y} 330 ${y}${end}`;
 	};
 	const DASH = 9;
 	const at = (p: number) => DASH - ease(p) * (100 + DASH);
 
 	$effect(() => {
 		ready = true;
-		if (calm()) return;
-		ms = 0;
-		const unwatch = whenSeen(box, () => (stop = play(0, DONE, (v) => (ms = v))));
-		return () => {
-			unwatch();
-			stop();
-		};
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		bent = ms = 0;
+		return whileSeen(box, (by) => {
+			if (paused && ms >= TURN - 60) return; // a round that has begun is finished first
+			if (bent < BEND) bent += by;
+			else if ((ms += by) >= TURN) {
+				if (paused) return void (ms = TURN);
+				ms = 0;
+				from = (from + 1) % 3;
+			}
+		});
 	});
 
 	function send(i: number) {
-		stop();
+		bent = BEND;
 		from = i;
-		if (calm()) return;
-		stop = play(NEWS, DONE, (v) => (ms = v));
+		ms = 0;
 	}
 </script>
 
@@ -71,11 +76,11 @@
 		</g>
 		<g class="point">
 			{#each ROWS as y, i (i)}
-				<circle cx="96" cy={y} r="6" class:knows={i === from ? ms >= NEWS : ms >= 1780} />
+				<circle cx="96" cy={y} r="6" class:knows={bent >= BEND && (i === from || ms >= 1500)} />
 			{/each}
 			<circle cx="330" cy="95" r={10 * node} />
 		</g>
-		<text x="405" y="72" text-anchor="middle" opacity={span(1200, 1500)}>enter it once</text>
+		<text x="405" y="72" text-anchor="middle" opacity={clamp((bent - 600) / 300)}>enter it once</text>
 	</svg>
 	{#each NAMES as name, i (name)}
 		<button

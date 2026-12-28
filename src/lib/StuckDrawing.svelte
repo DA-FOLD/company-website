@@ -1,104 +1,89 @@
 <script lang="ts">
-	import { clamp, ease } from './logo';
-	import { calm, play, whenSeen } from './play';
+	import { clamp, ease, lerp, type Pt } from './logo';
+	import { whileSeen } from './play';
 
 	/**
-	 * One piece of work followed through a process, with a mark at every equal moment. The marks stand wide apart
-	 * where work flows and crowd together where it sticks. An illustration of the idea, not of anyone's project.
+	 * Work running through a process. It crowds together where the line is knotted; then the knot opens and it runs
+	 * evenly, over and over. Pressing the drawing opens or ties the knot. An illustration, not anyone's project.
 	 */
-	const PATH = 'M0 95H214C262 95 330 60 318 38C306 16 262 40 270 84C278 128 330 152 334 122C338 92 236 72 238 112C240 146 318 95 366 95H480';
-	const MOMENTS = 24;
-	const RUN = 2700; // ms
-	const FOUND = 13;
+	let { paused = false }: { paused?: boolean } = $props();
 
-	/** Share of the way covered after a share of the time. */
-	const covered = (t: number) =>
-		t < 0.35 ? 0.597 * (t / 0.35) : t < 0.75 ? 0.597 + 0.106 * ((t - 0.35) / 0.4) : 0.703 + 0.297 * ((t - 0.75) / 0.25);
+	const PATH = 'M0 95H214C262 95 330 60 318 38C306 16 262 40 270 84C278 128 330 152 334 122C338 92 236 72 238 112C240 146 318 95 366 95H480';
+	const POINTS = 240;
+	const PIECES = 11;
+	const TRIP = 6200; // ms for one piece to run through
+	// The story, in ms: stuck, the knot opens, it runs, the knot ties itself again.
+	const OPENS = 4600, OPEN = 6000, TIES = 9600, LOOP = 11000;
+
+	/** Share of the line covered after a share of the time: slow through the knot. */
+	const crowded = (t: number) =>
+		t < 0.24 ? 0.5 * (t / 0.24) : t < 0.8 ? 0.5 + 0.22 * ((t - 0.24) / 0.56) : 0.72 + 0.28 * ((t - 0.8) / 0.2);
 
 	let box: HTMLElement;
 	let line: SVGPathElement;
-	let moment = $state(MOMENTS);
-	let ready = $state(false);
-	let marks = $state.raw<string[]>([]);
-	let spot = $state.raw({ x: 480, y: 95 });
-	let stop = () => {};
+	let knot = $state.raw<Pt[]>([]);
+	let story = $state(0);
+	let trip = $state(0);
 
-	const word = $derived(
-		moment >= MOMENTS ? 'finished' : moment > 18 ? 'moving again' : moment > 8.4 ? 'stuck' : 'moving'
+	const open = $derived(
+		story < OPEN ? ease(clamp((story - OPENS) / (OPEN - OPENS))) : 1 - ease(clamp((story - TIES) / (LOOP - TIES)))
 	);
-	const found = $derived(ease(clamp((moment - FOUND) / 2)));
-
-	function to(v: number) {
-		moment = v;
-		spot = line.getPointAtLength(covered(v / MOMENTS) * line.getTotalLength());
-	}
+	const points = $derived(knot.map(([x, y], i): Pt => [lerp(x, (480 * i) / POINTS, open), lerp(y, 95, open)]));
+	const drawn = $derived(points.length ? 'M' + points.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L') : PATH);
+	const work = $derived(
+		points.length
+			? Array.from({ length: PIECES }, (_, i) => {
+					const t = (trip + i / PIECES) % 1, d = lerp(crowded(t), t, open) * POINTS, k = Math.min(POINTS - 1, Math.floor(d));
+					return { x: lerp(points[k][0], points[k + 1][0], d - k), y: lerp(points[k][1], points[k + 1][1], d - k), r: 5.5 * clamp(Math.min(t, 1 - t) * 40) };
+				})
+			: []
+	);
 
 	$effect(() => {
 		const L = line.getTotalLength();
-		marks = Array.from({ length: MOMENTS - 1 }, (_, i) => {
-			const d = covered((i + 1) / MOMENTS) * L, p = line.getPointAtLength(d), a = line.getPointAtLength(d - 1), b = line.getPointAtLength(d + 1);
-			const n = Math.hypot(b.x - a.x, b.y - a.y) || 1, u = (-(b.y - a.y) / n) * 7, v = ((b.x - a.x) / n) * 7;
-			return `M${p.x - u} ${p.y - v}L${p.x + u} ${p.y + v}`;
+		knot = Array.from({ length: POINTS + 1 }, (_, i) => {
+			const p = line.getPointAtLength((L * i) / POINTS);
+			return [p.x, p.y];
 		});
-		ready = true;
-		if (calm()) return;
-		to(0);
-		const unwatch = whenSeen(box, () => {
-			// Beside the other drawing it waits its turn, so only one of them moves at a time.
-			const wait = innerWidth > 960 ? 2100 : 0;
-			stop = play(-wait, RUN, (ms) => to((Math.max(0, ms) / RUN) * MOMENTS));
+		return whileSeen(box, (by) => {
+			if (paused) return;
+			trip = (trip + by / TRIP) % 1;
+			story = (story + by) % LOOP;
 		});
-		return () => {
-			unwatch();
-			stop();
-		};
 	});
 
-	function key(e: KeyboardEvent) {
-		const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-		if (!by) return;
-		e.preventDefault();
-		stop();
-		to(Math.min(MOMENTS, Math.max(0, Math.round(moment) + by)));
+	function press() {
+		const still = paused || matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (still) story = open > 0.5 ? 0 : OPEN;
+		else if (story < OPENS) story = OPENS;
+		else if (story >= OPEN && story < TIES) story = TIES;
 	}
 </script>
 
-<div class="stuck" bind:this={box}>
-	<svg viewBox="0 0 480 190" role="img" aria-label="A process drawn as one line, with the place it gets stuck marked.">
-		<g class="rule"><path d="M0 95H480M60 25V150M150 25V150M420 25V150" /></g>
-		<path class="line" d={PATH} bind:this={line} />
-		<g class="marks">
-			{#each marks as d, i (i)}
-				{#if i + 1 <= moment}<path {d} />{/if}
-			{/each}
+<button type="button" class="stuck" bind:this={box} onclick={press} aria-pressed={open > 0.5} aria-label="Open the knot in the process">
+	<svg viewBox="0 0 480 190" aria-hidden="true">
+		<g class="rule"><path d="M0 95H480M60 5V185M150 5V185M290 5V185M420 5V185" /></g>
+		<path class="measure" d={PATH} bind:this={line} />
+		<path class="line" d={drawn} />
+		<g class="work">
+			{#each work as p, i (i)}<circle cx={p.x} cy={p.y} r={p.r} />{/each}
 		</g>
-		<circle class="found" cx="290" cy="93" r={9 * found} />
-		<text x="290" y="16" text-anchor="middle" opacity={found}>stuck here</text>
-		{#if ready && moment < MOMENTS}<circle class="work" cx={spot.x} cy={spot.y} r="6.5" />{/if}
+		<circle class="found" cx="290" cy="93" r={9.5 * (1 - open)} />
+		<text class="stuck-word" x="290" y="182" text-anchor="middle" opacity={clamp(1 - open * 2)}>stuck here</text>
+		<text x="290" y="182" text-anchor="middle" opacity={clamp(open * 2 - 1)}>running again</text>
 	</svg>
-	<input
-		type="range"
-		min="0"
-		max={MOMENTS}
-		step="0.05"
-		value={moment}
-		hidden={!ready}
-		aria-label="Follow the work through the process"
-		aria-valuetext={word}
-		onpointerdown={() => stop()}
-		oninput={(e) => {
-			stop();
-			to(+e.currentTarget.value);
-		}}
-		onkeydown={key}
-	/>
-</div>
+</button>
 
 <style>
 	.stuck {
-		position: relative;
+		display: block;
+		width: 100%;
 		max-width: 480px;
 		aspect-ratio: 480 / 190;
+		padding: 0;
+		background: none;
+		border: 0;
+		cursor: pointer;
 	}
 	svg {
 		width: 100%;
@@ -110,65 +95,29 @@
 		stroke: var(--fold-teal);
 		opacity: 0.2;
 	}
+	.measure {
+		visibility: hidden;
+	}
 	.line {
 		stroke: var(--fold-teal);
 		stroke-width: 2.5;
+		stroke-linejoin: round;
 	}
-	.marks {
-		stroke: var(--fold-ink);
-		stroke-width: 1.75;
+	.work {
+		fill: var(--fold-ink);
+		stroke: var(--paper);
+		stroke-width: 1.5;
 	}
 	.found {
 		fill: var(--fold-pink-deep);
 		stroke: var(--paper);
 		stroke-width: 3;
 	}
-	.work {
-		fill: var(--fold-ink);
-		stroke: var(--paper);
-		stroke-width: 2;
-	}
 	text {
 		font: 500 18px var(--font-body);
+		fill: var(--ink-muted);
+	}
+	.stuck-word {
 		fill: var(--fold-pink-deep);
-	}
-	input {
-		position: absolute;
-		left: 0;
-		bottom: -14px;
-		width: 100%;
-		height: 44px;
-		margin: 0;
-		appearance: none;
-		background: linear-gradient(var(--fold-teal), var(--fold-teal)) center / 100% 1px no-repeat;
-		cursor: grab;
-		touch-action: pan-y;
-	}
-	input[hidden] {
-		display: none;
-	}
-	input:active {
-		cursor: grabbing;
-	}
-	input::-webkit-slider-thumb {
-		appearance: none;
-		width: 18px;
-		height: 18px;
-		background: var(--fold-teal);
-		border: 0;
-		border-radius: 0;
-	}
-	input::-moz-range-thumb {
-		width: 18px;
-		height: 18px;
-		background: var(--fold-teal);
-		border: 0;
-		border-radius: 0;
-	}
-	input:hover::-webkit-slider-thumb {
-		background: var(--fold-ink);
-	}
-	input:hover::-moz-range-thumb {
-		background: var(--fold-ink);
 	}
 </style>
